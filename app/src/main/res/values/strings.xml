@@ -281,9 +281,6 @@
     <plurals name="library_author_count"><item quantity="one">%d book</item><item quantity="other">%d books</item></plurals>
     <string name="library_menu_browse">Browse library</string>
     <string name="library_menu_layout">Book layout</string>
-    <string name="library_menu_sort">Sort by</string>
-    <string name="library_layout_grid">Grid</string>
-    <string name="library_layout_list">List</string>
     <string name="sort_by">Sort by</string>
     <string name="layout_grid">Grid</string>
     <string name="layout_list">List</string>

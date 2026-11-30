@@ -24,11 +24,12 @@ private enum class LibraryMenuPage(val title: Int) {
     Browse(R.string.library_menu_browse),
     Folders(R.string.book_folders),
     Layout(R.string.library_menu_layout),
-    Sort(R.string.library_menu_sort),
+    Sort(R.string.sort_by),
 }
 private data class LibraryMenuChoice(
     val label: String,
     val selected: Boolean,
+    val icon: Int? = null,
     val action: () -> Unit,
 )
 
@@ -67,12 +68,12 @@ internal fun LibraryOptionsMenu(state: LibraryUiState, actions: LibraryActions) 
                     }
                 } else {
                     ContextMenuHeader(stringResource(current.title)) { page = LibraryMenuPage.Root }
-                    LibraryMenuChoices(current, state, actions).forEach { choice ->
+                    libraryMenuChoices(current, state, actions).forEach { choice ->
                         ContextMenuEntryRow(
                             ContextMenuEntry(
                                 choice.label,
                                 selected = choice.selected,
-                                leadingIcon = current.icon(),
+                                leadingIcon = choice.icon ?: current.icon(),
                             ),
                         ) {
                             page = null
@@ -112,7 +113,7 @@ private fun LibraryMenuSections(state: LibraryUiState, select: (LibraryMenuPage)
 }
 
 @Composable
-private fun LibraryMenuChoices(
+private fun libraryMenuChoices(
     page: LibraryMenuPage,
     state: LibraryUiState,
     actions: LibraryActions,
@@ -140,24 +141,18 @@ private fun LibraryMenuChoices(
     }
 
     LibraryMenuPage.Layout -> LibraryViewMode.entries.map { view ->
+        val grid = view == LibraryViewMode.Grid
         LibraryMenuChoice(
-            stringResource(
-                if (view ==
-                    LibraryViewMode.Grid
-                ) {
-                    R.string.library_layout_grid
-                } else {
-                    R.string.library_layout_list
-                },
-            ),
+            stringResource(if (grid) R.string.layout_grid else R.string.layout_list),
             view == state.options.viewMode,
+            icon = if (grid) R.drawable.ic_view_grid else R.drawable.ic_view_list,
         ) {
             if (view != state.options.viewMode) actions.toggleView()
         }
     }
 
     LibraryMenuPage.Sort -> LibrarySort.entries.map { sort ->
-        LibraryMenuChoice(stringResource(sort.label()), sort == state.options.sort) {
+        LibraryMenuChoice(stringResource(sort.label()), sort == state.options.sort, sort.icon()) {
             actions.sort(sort)
         }
     }
@@ -169,6 +164,12 @@ private fun LibrarySort.label() = when (this) {
     LibrarySort.Recent -> R.string.library_sort_recent
     LibrarySort.Title -> R.string.library_sort_title
     LibrarySort.Progress -> R.string.library_sort_progress
+}
+
+private fun LibrarySort.icon() = when (this) {
+    LibrarySort.Recent -> R.drawable.ic_clock
+    LibrarySort.Title -> R.drawable.ic_sort_name_ascending
+    LibrarySort.Progress -> R.drawable.ic_reading_progress
 }
 
 private fun LibraryMenuPage.icon(): Int = when (this) {

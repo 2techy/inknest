@@ -281,9 +281,6 @@
     </plurals>
     <string name="library_menu_browse">Duyệt thư viện</string>
     <string name="library_menu_layout">Bố cục sách</string>
-    <string name="library_menu_sort">Sắp xếp theo</string>
-    <string name="library_layout_grid">Lưới</string>
-    <string name="library_layout_list">Danh sách</string>
     <string name="sort_by">Sắp xếp theo</string>
     <string name="layout_grid">Lưới</string>
     <string name="layout_list">Danh sách</string>
