@@ -1,9 +1,13 @@
 package dev.twotechy.inknest.data.repository.preferences
 
 import dev.twotechy.inknest.model.AppPreferences
+import dev.twotechy.inknest.model.AppVisibilityChange
 import dev.twotechy.inknest.model.DisplayMode
+import dev.twotechy.inknest.model.LauncherAppPreferences
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 interface UserPreferencesRepository {
     val appPreferences: Flow<AppPreferences>
@@ -14,12 +18,19 @@ interface UserPreferencesRepository {
     suspend fun setOnboardingLauncherPending(pending: Boolean)
     suspend fun completeOnboarding()
 
+    val launcherAppPreferences: Flow<LauncherAppPreferences>
     val pinnedComponentIds: Flow<List<String>>
+        get() = launcherAppPreferences.map { it.pinnedComponentIds }.distinctUntilChanged()
     val readError: Flow<String?> get() = flowOf(null)
     fun retryRead() = Unit
 
     suspend fun pin(componentId: String)
     suspend fun unpin(componentId: String)
     suspend fun movePin(componentId: String, offset: Int)
-    suspend fun pruneStalePins(validComponentIds: Set<String>)
+    suspend fun changeAppVisibility(change: AppVisibilityChange)
+    suspend fun reconcileLauncherApps(
+        validComponentIds: Set<String>,
+        installedAt: Map<String, Long> = emptyMap(),
+        removedPackages: Set<String> = emptySet(),
+    )
 }

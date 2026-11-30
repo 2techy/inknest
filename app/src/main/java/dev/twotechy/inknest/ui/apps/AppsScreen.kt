@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import dev.twotechy.inknest.R
 import dev.twotechy.inknest.platform.icons.AppIconLoader
 import dev.twotechy.inknest.ui.components.ActionButton
+import dev.twotechy.inknest.ui.components.HideAppDialog
 import dev.twotechy.inknest.ui.components.RefreshAction
 import dev.twotechy.inknest.ui.components.ScreenScaffold
 import dev.twotechy.inknest.ui.components.StatePanel
@@ -35,14 +36,7 @@ internal fun AppsScreen(
             state.isRefreshing,
             actions.onRetry,
         ),
-        header = {
-            AppsTopBar(
-                state,
-                actions.onSearchQueryChanged,
-                actions.onSearchActiveChanged,
-                actions.onToggleViewMode,
-            )
-        },
+        header = { AppsTopBar(state, actions) },
     ) {
         Column(
             Modifier.fillMaxSize(),
@@ -57,13 +51,14 @@ internal fun AppsScreen(
                     )
 
                     state.allApps.isEmpty() && (state.error == null || activeQuery != null) ->
-                        AppsEmptyState(activeQuery)
+                        AppsEmptyState(activeQuery, state.hasHiddenApps)
 
                     else -> AppsContent(state, iconLoader, actions.item)
                 }
             }
         }
     }
+    HideAppDialog(state.visibility, actions.item.hide)
 }
 
 @Composable
@@ -88,11 +83,16 @@ private fun AppsErrorBanner(state: AppsUiState, onRetry: () -> Unit, onDismiss: 
 }
 
 @Composable
-private fun AppsEmptyState(activeQuery: String?) {
+private fun AppsEmptyState(activeQuery: String?, hasHiddenApps: Boolean) {
     if (activeQuery != null) {
         StatePanel(
             stringResource(R.string.no_apps_found),
             stringResource(R.string.no_apps_match, activeQuery),
+        )
+    } else if (hasHiddenApps) {
+        StatePanel(
+            stringResource(R.string.no_visible_apps),
+            stringResource(R.string.no_visible_apps_detail),
         )
     } else {
         StatePanel(

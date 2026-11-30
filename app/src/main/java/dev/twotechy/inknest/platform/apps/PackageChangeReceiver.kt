@@ -24,11 +24,15 @@ internal class PackageChangeReceiver(
     override fun onReceive(context: Context, intent: Intent?) {
         val action = intent?.action ?: return
         val packageName = intent.data?.schemeSpecificPart
-        if (action == Intent.ACTION_PACKAGE_REMOVED &&
-            intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
-        ) {
-            packageName?.let(replacingPackages::add)
-            return
+        if (action == Intent.ACTION_PACKAGE_REMOVED) {
+            if (intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) {
+                packageName?.let(replacingPackages::add)
+                return
+            }
+            packageName?.let {
+                replacingPackages.remove(it)
+                repository.recordPackageRemoval(it)
+            }
         }
         if (action == Intent.ACTION_PACKAGE_ADDED || action == Intent.ACTION_PACKAGE_REPLACED) {
             packageName?.let(replacingPackages::remove)

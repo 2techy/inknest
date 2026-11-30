@@ -151,6 +151,10 @@ private fun AppItemMenu(app: AppItemUiModel, onDismiss: () -> Unit, actions: App
             onDismiss()
             actions.openInfo(app.componentId)
         }
+        ContextMenuItem(stringResource(R.string.hide_app)) {
+            onDismiss()
+            actions.hide.request(app.componentId, app.label)
+        }
     }
 }
 

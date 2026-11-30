@@ -4,13 +4,13 @@ import dev.twotechy.inknest.data.repository.apps.InstalledAppsRepository
 import dev.twotechy.inknest.data.repository.preferences.UserPreferencesRepository
 import dev.twotechy.inknest.data.source.apps.InstalledAppsDataSource
 import dev.twotechy.inknest.model.AppInfo
-import dev.twotechy.inknest.model.PinnedApp
+import dev.twotechy.inknest.model.AppVisibilityChange
+import dev.twotechy.inknest.model.LauncherApps
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -32,6 +32,7 @@ internal class AndroidInstalledAppsRepository(
 
     private val catalog = MutableStateFlow(Catalog())
     private val reloadMutex = Mutex()
+    private val pendingRemovals = mutableSetOf<String>()
     override val installedApps = catalog.map { it.apps }.distinctUntilChanged()
     override val isLoading = catalog.map { it.loading }.distinctUntilChanged()
     override val error: Flow<String?> = combine(catalog, preferencesRepository.readError) {
@@ -41,15 +42,13 @@ internal class AndroidInstalledAppsRepository(
         apps.error ?: prefsError
     }.distinctUntilChanged()
 
-    override val pinnedApps: StateFlow<List<PinnedApp>> = combine(
+    override val launcherApps = combine(
         installedApps,
-        preferencesRepository.pinnedComponentIds,
-    ) { apps, pinnedIds ->
-        val appMap = apps.associateBy(AppInfo::componentId)
-        pinnedIds.mapNotNull { id ->
-            appMap[id]?.let { PinnedApp(it.componentId, it.label, it.iconVersion) }
-        }
-    }.stateIn(applicationScope, SharingStarted.Eagerly, emptyList())
+        preferencesRepository.launcherAppPreferences,
+        ::projectLauncherApps,
+    ).stateIn(applicationScope, SharingStarted.Eagerly, LauncherApps())
+
+    override val pinnedApps = launcherApps.map { it.pinned }.distinctUntilChanged()
 
     init {
         applicationScope.launch { reload() }
@@ -58,29 +57,56 @@ internal class AndroidInstalledAppsRepository(
     override suspend fun reload(retainPackages: Set<String>) {
         preferencesRepository.retryRead()
         reloadMutex.withLock {
+            val removals = synchronized(pendingRemovals) {
+                pendingRemovals.toSet().also { pendingRemovals.clear() }
+            }
             catalog.value = catalog.value.copy(loading = true, error = null)
+            var reconciled = false
             try {
                 val queried = dataSource.loadInstalledApps()
                 // A replacing package can be absent from PackageManager temporarily.
                 val retained = catalog.value.apps.filter {
-                    it.componentId.substringBefore('/') in retainPackages
+                    it.packageName in retainPackages
                 }
                 val apps = (queried + retained).distinctBy(AppInfo::componentId)
                 catalog.value = Catalog(apps, loading = true)
-                preferencesRepository.pruneStalePins(apps.map(AppInfo::componentId).toSet())
+                preferencesRepository.reconcileLauncherApps(
+                    validComponentIds = apps.mapTo(mutableSetOf(), AppInfo::componentId),
+                    installedAt = queried.associate { it.packageName to it.firstInstallTime },
+                    removedPackages = removals,
+                )
+                reconciled = true
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
                 catalog.value =
                     catalog.value.copy(error = "Unable to refresh apps. Please try again.")
             } finally {
+                if (!reconciled) synchronized(pendingRemovals) { pendingRemovals.addAll(removals) }
                 catalog.value = catalog.value.copy(loading = false)
             }
         }
+    }
+
+    override fun recordPackageRemoval(packageName: String) {
+        synchronized(pendingRemovals) { pendingRemovals.add(packageName) }
     }
 
     override suspend fun pin(componentId: String) = preferencesRepository.pin(componentId)
     override suspend fun unpin(componentId: String) = preferencesRepository.unpin(componentId)
     override suspend fun movePin(componentId: String, offset: Int) =
         preferencesRepository.movePin(componentId, offset)
+
+    override suspend fun hideApp(componentId: String) {
+        reloadMutex.withLock {
+            val app = checkNotNull(catalog.value.apps.firstOrNull { it.componentId == componentId })
+            check(synchronized(pendingRemovals) { app.packageName !in pendingRemovals })
+            preferencesRepository.changeAppVisibility(
+                AppVisibilityChange.Hide(app.packageName, app.firstInstallTime),
+            )
+        }
+    }
+
+    override suspend fun showApp(packageName: String) =
+        preferencesRepository.changeAppVisibility(AppVisibilityChange.Show(packageName))
 }

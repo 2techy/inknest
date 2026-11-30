@@ -3,9 +3,12 @@ package dev.twotechy.inknest.ui.apps
 import android.widget.Toast
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.twotechy.inknest.R
 import dev.twotechy.inknest.platform.apps.AppLauncher
@@ -22,6 +25,9 @@ internal fun AppsRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val hide = viewModel.visibility.hide
+    DisposableEffect(hide) { onDispose(hide.dismiss) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { hide.dismiss() }
 
     AppsScreen(
         state = state,
@@ -51,6 +57,7 @@ internal fun AppsRoute(
                     }
                 },
                 movePin = viewModel::movePin,
+                hide = hide,
             ),
             onRetry = viewModel::refresh,
             onDismissError = viewModel::dismissActionError,

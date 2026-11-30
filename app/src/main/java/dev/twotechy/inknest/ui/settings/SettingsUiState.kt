@@ -19,4 +19,5 @@ internal data class SettingsUiState(
     val acknowledgements: Map<ThirdPartyLicense, AcknowledgementsUiState> = emptyMap(),
     val appUpdate: AppUpdateState = AppUpdateState(),
     val releaseNotes: ReleaseNotesDocument = ReleaseNotesDocument(),
+    val hiddenApps: HiddenAppsSettingsState = HiddenAppsSettingsState(),
 )

@@ -36,8 +36,7 @@ internal class SourceSetupStateHolder(
         ->
         SourceSetupUiState(
             source,
-            installed.filter { it.componentId.substringBefore('/') == KOREADER_PACKAGE }
-                .distinctBy { it.componentId.substringBefore('/') },
+            installed.filter { it.packageName == KOREADER_PACKAGE }.distinctBy { it.packageName },
             folder,
             action.saving,
             action.error,

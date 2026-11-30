@@ -9,6 +9,7 @@ import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -19,16 +20,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.twotechy.inknest.InkNestApplication
 import dev.twotechy.inknest.MainActivity
 import dev.twotechy.inknest.R
+import dev.twotechy.inknest.model.AppInfo
+import dev.twotechy.inknest.platform.apps.AppLauncher
+import dev.twotechy.inknest.platform.icons.AppIconLoader
 import dev.twotechy.inknest.ui.apps.AppItemActions
 import dev.twotechy.inknest.ui.apps.AppItemUiModel
 import dev.twotechy.inknest.ui.apps.AppsActions
+import dev.twotechy.inknest.ui.apps.AppsRoute
 import dev.twotechy.inknest.ui.apps.AppsScreen
 import dev.twotechy.inknest.ui.apps.AppsUiState
 import dev.twotechy.inknest.ui.apps.AppsViewMode
+import dev.twotechy.inknest.ui.apps.AppsViewModel
+import dev.twotechy.inknest.ui.shared.HideAppActions
 import dev.twotechy.inknest.ui.theme.InkNestTheme
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -43,6 +51,7 @@ class AppsScreenTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context get() = instrumentation.targetContext
     private lateinit var activity: MainActivity
+    private val noHideActions = HideAppActions({ _, _ -> }, {}, {})
 
     @Before fun launch() {
         runBlocking { (context.applicationContext as InkNestApplication).awaitContainer() }
@@ -81,6 +90,7 @@ class AppsScreenTest {
                             openInfo = { appInfo.add(it) },
                             togglePin = { id, pinned -> pinChanges.add(id to pinned) },
                             movePin = { id, offset -> moves.add(id to offset) },
+                            hide = noHideActions,
                         ),
                         onRetry = {},
                         onDismissError = {},
@@ -188,6 +198,7 @@ class AppsScreenTest {
                         openInfo = {},
                         togglePin = { _, _ -> },
                         movePin = { _, _ -> },
+                        hide = noHideActions,
                     ),
                     onRetry = {},
                     onDismissError = {},
@@ -203,6 +214,41 @@ class AppsScreenTest {
         assertEquals(1, nodes().count { it.text?.toString() == app.label })
         touchApp(app.label, hold = true)
         awaitText(info, true)
+    }
+
+    @Test fun hidingCanBeCancelledAndRetriedWhenAllAppsAreHidden() {
+        val app = AppInfo("test.reader/Main", "Reader app")
+        val viewModel = AppsViewModel(VisibilityTestAppsRepository(app), SavedStateHandle())
+        val launcher = AppLauncher(context)
+        val icons = AppIconLoader({ null })
+        show(320f, 1.5f) {
+            AppsRoute(viewModel, launcher, icons, Modifier, PaddingValues())
+        }
+        val hide = context.getString(R.string.hide_app)
+        val title = context.getString(R.string.hide_app_title, app.label)
+        val confirm = context.getString(R.string.hide_app_confirm)
+        val problem = context.getString(R.string.apps_visibility_save_failed)
+        awaitText(app.label, true)
+        touchApp(app.label, hold = true)
+        click(hide)
+        awaitText(title, true)
+        awaitText(context.getString(R.string.hide_app_description), true)
+        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+        awaitText(title, false)
+        awaitText(app.label, true)
+
+        touchApp(app.label, hold = true)
+        click(hide)
+        awaitText(title, true)
+        awaitText(context.getString(R.string.cancel), true)
+        click(confirm)
+        awaitText(problem, true)
+        click(confirm)
+        awaitText(context.getString(R.string.no_visible_apps), true)
+        awaitText(app.label, false)
+
+        awaitText(context.getString(R.string.switch_to_list), true)
+        awaitText(context.getString(R.string.no_visible_apps_detail), true)
     }
 
     private fun bounds(node: AccessibilityNodeInfo): Rect = Rect().also(node::getBoundsInScreen)

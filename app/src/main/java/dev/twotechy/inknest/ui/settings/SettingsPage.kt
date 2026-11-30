@@ -8,6 +8,7 @@ internal enum class SettingsPage(val title: Int) {
     ReadingData(R.string.reading_data_title),
     Appearance(R.string.appearance_title),
     Launcher(R.string.launcher_title),
+    HiddenApps(R.string.hidden_apps),
     About(R.string.about_title),
     Updates(R.string.updates_title),
     Notices(R.string.notices_title),
