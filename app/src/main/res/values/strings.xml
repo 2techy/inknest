@@ -4,8 +4,11 @@
     <string name="search_apps_hint">Search apps…</string>
     <string name="close_search">Close search</string>
     <string name="search_apps">Search apps</string>
-    <string name="switch_to_list">Switch to list view</string>
-    <string name="switch_to_grid">Switch to grid view</string>
+    <string name="apps_menu_layout">Layout</string>
+    <string name="apps_options">Apps options</string>
+    <string name="apps_sort_name_ascending">Name (A–Z)</string>
+    <string name="apps_sort_name_descending">Name (Z–A)</string>
+    <string name="apps_sort_recently_installed">Recently installed</string>
     <string name="hide_app">Hide app</string>
     <string name="hide_app_confirm">Hide</string>
     <string name="hide_app_title">Hide %1$s?</string>
@@ -281,6 +284,9 @@
     <string name="library_menu_sort">Sort by</string>
     <string name="library_layout_grid">Grid</string>
     <string name="library_layout_list">List</string>
+    <string name="sort_by">Sort by</string>
+    <string name="layout_grid">Grid</string>
+    <string name="layout_list">List</string>
     <string name="language_title">Language</string>
     <string name="language_system">System default</string>
     <string name="language_english" translatable="false">English</string>

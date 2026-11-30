@@ -113,6 +113,67 @@ class AppsViewModelTest {
     }
 
     @Test
+    fun `sort changes app and search order and preserves the Home pin order`() =
+        runTest(dispatcher) {
+            val handle = SavedStateHandle()
+            val vm = AppsViewModel(fakeRepo, handle)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect() }
+            installedAppsFlow.value = listOf(
+                AppInfo("alpha/Main", "Alpha Tool", firstInstallTime = 10),
+                AppInfo("beta/Main", "Beta", firstInstallTime = 1),
+                AppInfo("gamma/Main", "Gamma Tool", firstInstallTime = 10),
+            )
+            pinnedAppsFlow.value =
+                listOf(PinnedApp("beta/Main", "Beta"), PinnedApp("alpha/Main", "Alpha Tool"))
+            runCurrent()
+            assertEquals(
+                listOf("Alpha Tool", "Beta", "Gamma Tool"),
+                vm.uiState.value.allApps.map {
+                    it.label
+                },
+            )
+
+            vm.sortBy(AppsSort.NameDescending)
+            runCurrent()
+            assertEquals(
+                listOf("Gamma Tool", "Beta", "Alpha Tool"),
+                vm.uiState.value.allApps.map {
+                    it.label
+                },
+            )
+            assertEquals(listOf("Beta", "Alpha Tool"), vm.uiState.value.pinnedApps.map { it.label })
+
+            vm.sortBy(AppsSort.RecentlyInstalled)
+            runCurrent()
+            assertEquals(
+                listOf("Alpha Tool", "Gamma Tool", "Beta"),
+                vm.uiState.value.allApps.map {
+                    it.label
+                },
+            )
+            vm.onSearchActiveChanged(true)
+            vm.onSearchQueryChanged("tool")
+            vm.toggleViewMode()
+
+            val restored = AppsViewModel(
+                fakeRepo,
+                SavedStateHandle(handle.keys().associateWith { handle.get<Any?>(it) }),
+            )
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                restored.uiState.collect()
+            }
+            runCurrent()
+            assertEquals(AppsSort.RecentlyInstalled, restored.uiState.value.sort)
+            assertEquals(AppsViewMode.List, restored.uiState.value.viewMode)
+            assertEquals(
+                listOf("Alpha Tool", "Gamma Tool"),
+                restored.uiState.value.allApps.map {
+                    it.label
+                },
+            )
+        }
+
+    @Test
     fun `failed write keeps current apps and can be retried without crashing`() =
         runTest(dispatcher) {
             val vm = AppsViewModel(fakeRepo, SavedStateHandle())

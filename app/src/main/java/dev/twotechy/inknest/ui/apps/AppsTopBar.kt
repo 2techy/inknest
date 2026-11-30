@@ -7,7 +7,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
 import dev.twotechy.inknest.R
 import dev.twotechy.inknest.ui.components.HeaderIconButton
-import dev.twotechy.inknest.ui.components.HeaderIconPlacement
 import dev.twotechy.inknest.ui.components.ScreenHeader
 import dev.twotechy.inknest.ui.components.SearchField
 
@@ -29,13 +28,7 @@ internal fun AppsTopBar(state: AppsUiState, actions: AppsActions) {
             HeaderIconButton(R.drawable.ic_search, stringResource(R.string.search_apps)) {
                 actions.onSearchActiveChanged(true)
             }
-            val grid = state.viewMode == AppsViewMode.Grid
-            HeaderIconButton(
-                if (grid) R.drawable.ic_view_list else R.drawable.ic_view_grid,
-                stringResource(if (grid) R.string.switch_to_list else R.string.switch_to_grid),
-                placement = HeaderIconPlacement.Centered,
-                onClick = actions.onToggleViewMode,
-            )
+            AppsOptionsMenu(state, actions)
         }
     }
 }

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -20,8 +19,8 @@ internal fun AppsRoute(
     viewModel: AppsViewModel,
     appLauncher: AppLauncher,
     appIconLoader: AppIconLoader,
-    modifier: Modifier,
     contentPadding: PaddingValues,
+    onOpenHiddenApps: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -31,13 +30,14 @@ internal fun AppsRoute(
 
     AppsScreen(
         state = state,
-        modifier = modifier,
         contentPadding = contentPadding,
         iconLoader = appIconLoader,
         actions = AppsActions(
             onSearchQueryChanged = viewModel::onSearchQueryChanged,
             onSearchActiveChanged = viewModel::onSearchActiveChanged,
             onToggleViewMode = viewModel::toggleViewMode,
+            onSortBy = viewModel::sortBy,
+            onOpenHiddenApps = onOpenHiddenApps,
             item = AppItemActions(
                 launch = rememberAppLaunchAction(appLauncher, viewModel::refresh),
                 openInfo = { componentId ->
