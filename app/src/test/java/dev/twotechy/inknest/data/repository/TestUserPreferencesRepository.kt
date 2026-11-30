@@ -2,12 +2,16 @@ package dev.twotechy.inknest.data.repository
 
 import dev.twotechy.inknest.data.repository.preferences.UserPreferencesRepository
 import dev.twotechy.inknest.model.AppPreferences
+import dev.twotechy.inknest.model.AppVisibilityChange
 import dev.twotechy.inknest.model.DisplayMode
+import dev.twotechy.inknest.model.LauncherAppPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
 
 internal class TestUserPreferencesRepository : UserPreferencesRepository {
     override val appPreferences = MutableStateFlow(AppPreferences())
     override val pinnedComponentIds = MutableStateFlow(listOf("reader/Activity"))
+    override val launcherAppPreferences = pinnedComponentIds.map { LauncherAppPreferences(it) }
     var failure: Exception? = null
     private fun update(transform: (AppPreferences) -> AppPreferences) {
         failure?.let { throw it }
@@ -27,5 +31,10 @@ internal class TestUserPreferencesRepository : UserPreferencesRepository {
     override suspend fun pin(componentId: String) = Unit
     override suspend fun unpin(componentId: String) = Unit
     override suspend fun movePin(componentId: String, offset: Int) = Unit
-    override suspend fun pruneStalePins(validComponentIds: Set<String>) = Unit
+    override suspend fun changeAppVisibility(change: AppVisibilityChange) = Unit
+    override suspend fun reconcileLauncherApps(
+        validComponentIds: Set<String>,
+        installedAt: Map<String, Long>,
+        removedPackages: Set<String>,
+    ) = Unit
 }

@@ -19,7 +19,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.twotechy.inknest.R
+import dev.twotechy.inknest.data.repository.sources.SourceFolder
 import dev.twotechy.inknest.ui.components.ConfirmationDialog
+import dev.twotechy.inknest.ui.components.ConfirmationPrompt
 
 private enum class Confirmation { Disconnect, ClearCache }
 
@@ -35,19 +37,10 @@ internal fun SettingsRoute(
     val page = navigation.page
     val openPage = navigation.openPage
     val context = LocalContext.current
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val state = viewModel.collectPageState(page)
     val language = rememberLanguageSelection(environment.language, page)
     var confirmation by remember(page) { mutableStateOf<Confirmation?>(null) }
-    SourceFolderSelection(
-        state.pendingFolder,
-        viewModel::acceptFolder,
-        viewModel::dismissFolder,
-        page,
-    )
-    LaunchedEffect(page) {
-        page.license?.let(viewModel::loadAcknowledgements)
-        if (page == SettingsPage.Updates) viewModel.openUpdates()
-    }
+    SettingsPageEffects(page, viewModel, state.pendingFolder)
     val back = navigation::back
     BackHandler(onBack = back)
     val actions = SettingsActions(
@@ -72,6 +65,7 @@ internal fun SettingsRoute(
         retry = viewModel::retryRead,
         dismiss = viewModel::dismissError,
         retryAcknowledgements = { page.license?.let(viewModel::loadAcknowledgements) },
+        hiddenApps = viewModel.hiddenApps.actions,
         updates = rememberUpdateSettingsActions(
             viewModel,
             environment.updateInstaller,
@@ -83,7 +77,7 @@ internal fun SettingsRoute(
         SettingsScreen(
             state = state.copy(language = language.current),
             page = page,
-            isDefaultLauncher = environment.isDefaultLauncher,
+            environment = environment,
             actions = actions,
             modifier = modifier,
             contentPadding = contentPadding,
@@ -91,6 +85,27 @@ internal fun SettingsRoute(
     }
     SettingsConfirmation(confirmation, viewModel::disconnect, viewModel::clearCache) {
         confirmation = null
+    }
+}
+
+@Composable
+private fun SettingsViewModel.collectPageState(page: SettingsPage): SettingsUiState {
+    val state by uiState.collectAsStateWithLifecycle()
+    if (page != SettingsPage.HiddenApps) return state
+    val hidden by hiddenApps.state.collectAsStateWithLifecycle()
+    return state.copy(hiddenApps = hidden)
+}
+
+@Composable
+private fun SettingsPageEffects(
+    page: SettingsPage,
+    viewModel: SettingsViewModel,
+    pendingFolder: SourceFolder?,
+) {
+    SourceFolderSelection(pendingFolder, viewModel::acceptFolder, viewModel::dismissFolder, page)
+    LaunchedEffect(page) {
+        page.license?.let(viewModel::loadAcknowledgements)
+        if (page == SettingsPage.Updates) viewModel.openUpdates()
     }
 }
 
@@ -104,18 +119,20 @@ private fun SettingsConfirmation(
     if (selected == null) return
     val disconnecting = selected == Confirmation.Disconnect
     ConfirmationDialog(
-        title = stringResource(
-            if (disconnecting) R.string.disconnect_source else R.string.clear_reading_cache,
-        ),
-        message = stringResource(
-            if (disconnecting) {
-                R.string.disconnect_description
-            } else {
-                R.string.clear_cache_description
-            },
-        ),
-        confirmLabel = stringResource(
-            if (disconnecting) R.string.confirm_disconnect else R.string.confirm_clear_cache,
+        prompt = ConfirmationPrompt(
+            title = stringResource(
+                if (disconnecting) R.string.disconnect_source else R.string.clear_reading_cache,
+            ),
+            message = stringResource(
+                if (disconnecting) {
+                    R.string.disconnect_description
+                } else {
+                    R.string.clear_cache_description
+                },
+            ),
+            confirmLabel = stringResource(
+                if (disconnecting) R.string.confirm_disconnect else R.string.confirm_clear_cache,
+            ),
         ),
         onConfirm = {
             onDismiss()

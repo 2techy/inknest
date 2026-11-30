@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,7 +18,7 @@ import dev.twotechy.inknest.ui.theme.InkSettingsTokens
 internal fun SettingsScreen(
     state: SettingsUiState,
     page: SettingsPage,
-    isDefaultLauncher: Boolean,
+    environment: SettingsEnvironment,
     actions: SettingsActions,
     modifier: Modifier,
     contentPadding: PaddingValues,
@@ -33,50 +34,67 @@ internal fun SettingsScreen(
             )
         },
     ) {
-        LazyColumn(
-            Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(InkSettingsTokens.sectionGap),
-        ) {
-            state.error?.let { error ->
-                item {
-                    SettingsErrorPanel(error, actions.retry, actions.dismiss)
-                }
+        if (page == SettingsPage.HiddenApps) {
+            HiddenAppsSettingsContent(
+                state.hiddenApps,
+                environment.appIconLoader,
+                actions.hiddenApps,
+            )
+        } else {
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(InkSettingsTokens.sectionGap),
+            ) {
+                settingsPageItems(page, state, environment, actions)
             }
-            if (state.preferences == null) {
-                item { Text(stringResource(R.string.loading_settings)) }
-            } else {
-                when (page) {
-                    SettingsPage.Overview -> item { SettingsOverview(actions.openPage) }
+        }
+    }
+}
 
-                    SettingsPage.Appearance -> item {
-                        AppearanceSettingsContent(state, actions)
-                    }
+private fun LazyListScope.settingsPageItems(
+    page: SettingsPage,
+    state: SettingsUiState,
+    environment: SettingsEnvironment,
+    actions: SettingsActions,
+) {
+    state.error?.let { error ->
+        item { SettingsErrorPanel(error, actions.retry, actions.dismiss) }
+    }
+    if (state.preferences == null) {
+        item { Text(stringResource(R.string.loading_settings)) }
+        return
+    }
+    when (page) {
+        SettingsPage.Overview -> item { SettingsOverview(actions.openPage) }
 
-                    SettingsPage.ReadingData -> readingDataSettings(state, actions)
+        SettingsPage.Appearance -> item {
+            AppearanceSettingsContent(state, actions)
+        }
 
-                    SettingsPage.Launcher -> item {
-                        LauncherSettingsContent(
-                            isDefaultLauncher,
-                            actions.requestLauncher,
-                            actions.systemSettings,
-                        )
-                    }
+        SettingsPage.ReadingData -> readingDataSettings(state, actions)
 
-                    SettingsPage.About -> item { AboutSettingsContent(state.appUpdate, actions) }
+        SettingsPage.Launcher -> item {
+            LauncherSettingsContent(
+                environment.isDefaultLauncher,
+                actions.requestLauncher,
+                actions.systemSettings,
+            )
+        }
 
-                    SettingsPage.Updates -> item {
-                        AppUpdatesContent(state.appUpdate, state.releaseNotes, actions.updates)
-                    }
+        SettingsPage.About -> item { AboutSettingsContent(state.appUpdate, actions) }
 
-                    SettingsPage.Notices,
-                    SettingsPage.LuaJLicense,
-                    SettingsPage.MaterialSymbolsLicense,
-                    SettingsPage.CommonMarkLicense,
-                    -> item {
-                        LicenseSettingsContent(page, state, actions)
-                    }
-                }
-            }
+        SettingsPage.HiddenApps -> Unit
+
+        SettingsPage.Updates -> item {
+            AppUpdatesContent(state.appUpdate, state.releaseNotes, actions.updates)
+        }
+
+        SettingsPage.Notices,
+        SettingsPage.LuaJLicense,
+        SettingsPage.MaterialSymbolsLicense,
+        SettingsPage.CommonMarkLicense,
+        -> item {
+            LicenseSettingsContent(page, state, actions)
         }
     }
 }

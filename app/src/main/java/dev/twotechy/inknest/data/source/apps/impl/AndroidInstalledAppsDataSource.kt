@@ -2,6 +2,7 @@ package dev.twotechy.inknest.data.source.apps.impl
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import androidx.core.content.ContextCompat
 import dev.twotechy.inknest.data.source.apps.InstalledAppsDataSource
 import dev.twotechy.inknest.model.AppInfo
@@ -24,7 +25,7 @@ internal class AndroidInstalledAppsDataSource(
 
         // A failed query must propagate: an empty successful result authorizes pin pruning.
         val resolveInfos = packageManager.queryIntentActivities(intent, 0)
-        val packageVersions = mutableMapOf<String, Long>()
+        val packages = mutableMapOf<String, PackageInfo>()
 
         val collator = Collator.getInstance(localized.resources.configuration.locales[0]).apply {
             strength = Collator.PRIMARY
@@ -42,10 +43,10 @@ internal class AndroidInstalledAppsDataSource(
                 val componentId = "${activityInfo.packageName}/${activityInfo.name}"
                 val label = resolveInfo.loadLabel(packageManager).toString().trim()
                     .ifEmpty { activityInfo.packageName }
-                val version = packageVersions.getOrPut(activityInfo.packageName) {
-                    packageManager.getPackageInfo(activityInfo.packageName, 0).lastUpdateTime
+                val info = packages.getOrPut(activityInfo.packageName) {
+                    packageManager.getPackageInfo(activityInfo.packageName, 0)
                 }
-                AppInfo(componentId = componentId, label = label, iconVersion = version)
+                AppInfo(componentId, label, info.lastUpdateTime, info.firstInstallTime)
             }
             .distinctBy(AppInfo::componentId)
             .sortedWith { a, b ->

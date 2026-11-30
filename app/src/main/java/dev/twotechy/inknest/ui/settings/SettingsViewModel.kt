@@ -40,6 +40,7 @@ internal class SettingsViewModel(
     private val updates: AppUpdateRepository? = null,
     notesParser: ReleaseNotesParser = ReleaseNotesParser(),
 ) : ViewModel() {
+    val hiddenApps = HiddenAppsSettingsStateHolder(installedApps, viewModelScope)
     private val sourceSetup =
         SourceSetupStateHolder(sources, installedApps, savedState, viewModelScope)
     fun requestFolder(folder: SourceFolder) = sourceSetup.requestFolder(folder)

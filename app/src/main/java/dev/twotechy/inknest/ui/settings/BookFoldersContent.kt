@@ -23,6 +23,7 @@ import dev.twotechy.inknest.R
 import dev.twotechy.inknest.data.repository.sources.BookFolderState
 import dev.twotechy.inknest.data.repository.sources.SourceFolder
 import dev.twotechy.inknest.ui.components.ConfirmationDialog
+import dev.twotechy.inknest.ui.components.ConfirmationPrompt
 import dev.twotechy.inknest.ui.components.ContextMenu
 import dev.twotechy.inknest.ui.components.ContextMenuItem
 import dev.twotechy.inknest.ui.shared.SourceFolderActions
@@ -68,12 +69,14 @@ internal fun BookFoldersContent(
     }
     removing?.let { uri ->
         ConfirmationDialog(
-            title = stringResource(R.string.remove_book_folder),
-            message = stringResource(
-                R.string.remove_book_folder_description,
-                sourceFolderLabel(uri),
+            prompt = ConfirmationPrompt(
+                title = stringResource(R.string.remove_book_folder),
+                message = stringResource(
+                    R.string.remove_book_folder_description,
+                    sourceFolderLabel(uri),
+                ),
+                confirmLabel = stringResource(R.string.remove_book_folder),
             ),
-            confirmLabel = stringResource(R.string.remove_book_folder),
             onConfirm = {
                 removing = null
                 actions.removeBookFolder(uri)

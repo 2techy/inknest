@@ -5,11 +5,14 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import dev.twotechy.inknest.data.repository.preferences.UserPreferencesRepository
 import dev.twotechy.inknest.data.repository.shared.ObservationRetry
 import dev.twotechy.inknest.data.repository.shared.recoverObservation
 import dev.twotechy.inknest.model.AppPreferences
+import dev.twotechy.inknest.model.AppVisibilityChange
 import dev.twotechy.inknest.model.DisplayMode
+import dev.twotechy.inknest.model.LauncherAppPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -27,8 +30,8 @@ internal class DataStoreUserPreferencesRepository(private val dataStore: DataSto
         onSuccess = { preferencesError.value = null },
     )
 
-    override val pinnedComponentIds = preferences.map {
-        decodeList(it[KEY_PINNED_COMPONENT_IDS])
+    override val launcherAppPreferences = preferences.map {
+        it.launcherApps()
     }.distinctUntilChanged()
 
     override val appPreferences = preferences.map {
@@ -80,45 +83,80 @@ internal class DataStoreUserPreferencesRepository(private val dataStore: DataSto
     }
 
     override suspend fun pin(componentId: String) {
-        dataStore.edit { preferences ->
-            val current = decodeList(preferences[KEY_PINNED_COMPONENT_IDS]).toMutableList()
-            if (!current.contains(componentId)) {
-                current.add(componentId)
-                preferences[KEY_PINNED_COMPONENT_IDS] = encodeList(current)
+        updateLauncherApps { current ->
+            if (componentId.substringBefore('/') in current.hiddenInstallTimes ||
+                componentId in current.pinnedComponentIds
+            ) {
+                return@updateLauncherApps current
             }
+            current.copy(pinnedComponentIds = current.pinnedComponentIds + componentId)
         }
     }
 
     override suspend fun unpin(componentId: String) {
-        dataStore.edit { preferences ->
-            val current = decodeList(preferences[KEY_PINNED_COMPONENT_IDS]).toMutableList()
-            if (current.remove(componentId)) {
-                preferences[KEY_PINNED_COMPONENT_IDS] = encodeList(current)
-            }
+        updateLauncherApps { current ->
+            current.copy(pinnedComponentIds = current.pinnedComponentIds - componentId)
         }
     }
 
     override suspend fun movePin(componentId: String, offset: Int) {
-        dataStore.edit { preferences ->
-            val current = decodeList(preferences[KEY_PINNED_COMPONENT_IDS]).toMutableList()
-            val fromIndex = current.indexOf(componentId)
+        updateLauncherApps { current ->
+            val ids = current.pinnedComponentIds
+            val fromIndex = ids.indexOf(componentId)
             val toIndex = fromIndex + offset
-            if (fromIndex in current.indices && toIndex in current.indices &&
-                fromIndex != toIndex
-            ) {
-                val item = current.removeAt(fromIndex)
-                current.add(toIndex, item)
-                preferences[KEY_PINNED_COMPONENT_IDS] = encodeList(current)
+            if (fromIndex < 0 || toIndex !in ids.indices || fromIndex == toIndex) {
+                return@updateLauncherApps current
+            }
+            val reordered = ids.toMutableList()
+            reordered.add(toIndex, reordered.removeAt(fromIndex))
+            current.copy(pinnedComponentIds = reordered)
+        }
+    }
+
+    override suspend fun changeAppVisibility(change: AppVisibilityChange) {
+        updateLauncherApps { current ->
+            val packageName = change.packageName
+            when (change) {
+                is AppVisibilityChange.Hide -> current.copy(
+                    pinnedComponentIds = current.pinnedComponentIds.filterNot {
+                        it.substringBefore('/') == packageName
+                    },
+                    hiddenInstallTimes =
+                        current.hiddenInstallTimes + (packageName to change.firstInstallTime),
+                )
+
+                is AppVisibilityChange.Show ->
+                    current.copy(hiddenInstallTimes = current.hiddenInstallTimes - packageName)
             }
         }
     }
 
-    override suspend fun pruneStalePins(validComponentIds: Set<String>) {
+    override suspend fun reconcileLauncherApps(
+        validComponentIds: Set<String>,
+        installedAt: Map<String, Long>,
+        removedPackages: Set<String>,
+    ) {
+        updateLauncherApps { current ->
+            current.copy(
+                pinnedComponentIds = current.pinnedComponentIds.filter { it in validComponentIds },
+                hiddenInstallTimes = current.hiddenInstallTimes.filter { (pkg, time) ->
+                    pkg !in removedPackages && (installedAt[pkg] ?: time) == time
+                },
+            )
+        }
+    }
+
+    private suspend fun updateLauncherApps(
+        transform: (LauncherAppPreferences) -> LauncherAppPreferences,
+    ) {
         dataStore.edit { preferences ->
-            val current = decodeList(preferences[KEY_PINNED_COMPONENT_IDS])
-            val filtered = current.filter { validComponentIds.contains(it) }
-            if (filtered.size != current.size) {
-                preferences[KEY_PINNED_COMPONENT_IDS] = encodeList(filtered)
+            val current = preferences.launcherApps()
+            val updated = transform(current)
+            if (current.pinnedComponentIds != updated.pinnedComponentIds) {
+                preferences[KEY_PINNED_COMPONENT_IDS] = encodeList(updated.pinnedComponentIds)
+            }
+            if (current.hiddenInstallTimes != updated.hiddenInstallTimes) {
+                preferences[KEY_HIDDEN_APPS] = encodeHiddenApps(updated.hiddenInstallTimes)
             }
         }
     }
@@ -131,6 +169,7 @@ internal class DataStoreUserPreferencesRepository(private val dataStore: DataSto
         }
 
         val KEY_PINNED_COMPONENT_IDS = stringPreferencesKey("pinned_component_ids")
+        private val KEY_HIDDEN_APPS = stringSetPreferencesKey("hidden_apps")
         private val KEY_DISPLAY_MODE = stringPreferencesKey("display_mode")
         private val KEY_SHOW_HEATMAP = booleanPreferencesKey("show_home_heatmap")
         private val KEY_SHOW_STATS = booleanPreferencesKey("show_home_stats")
@@ -139,6 +178,19 @@ internal class DataStoreUserPreferencesRepository(private val dataStore: DataSto
         private val KEY_ONBOARDING_LAUNCHER_PENDING =
             booleanPreferencesKey("onboarding_launcher_pending")
         private const val DELIMITER = "\n"
+
+        private fun Preferences.launcherApps() =
+            LauncherAppPreferences(decodeList(this[KEY_PINNED_COMPONENT_IDS]), hiddenApps())
+
+        private fun Preferences.hiddenApps(): Map<String, Long> =
+            this[KEY_HIDDEN_APPS].orEmpty().mapNotNull { entry ->
+                val packageName = entry.substringBefore('/')
+                val time = entry.substringAfter('/', "").toLongOrNull()
+                time?.let { packageName to it }
+            }.toMap()
+
+        private fun encodeHiddenApps(hidden: Map<String, Long>): Set<String> =
+            hidden.mapTo(mutableSetOf()) { (packageName, time) -> "$packageName/$time" }
 
         fun encodeList(items: List<String>): String = items.joinToString(DELIMITER)
 

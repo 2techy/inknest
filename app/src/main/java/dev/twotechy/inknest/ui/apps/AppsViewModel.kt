@@ -4,8 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.twotechy.inknest.data.repository.apps.InstalledAppsRepository
-import dev.twotechy.inknest.model.AppInfo
-import dev.twotechy.inknest.model.PinnedApp
+import dev.twotechy.inknest.model.LauncherApps
+import dev.twotechy.inknest.ui.shared.AppVisibilityStateHolder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,22 +19,17 @@ internal class AppsViewModel(
     private val installedAppsRepository: InstalledAppsRepository,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
-    private data class Catalog(
-        val apps: List<AppInfo>,
-        val pins: List<PinnedApp>,
-        val loading: Boolean,
-        val error: String?,
-    )
+    private data class Catalog(val apps: LauncherApps, val loading: Boolean, val error: String?)
     private data class Display(val query: String, val searching: Boolean, val mode: AppsViewMode)
 
     private val actionError = MutableStateFlow<AppsError?>(null)
+    val visibility = AppVisibilityStateHolder(installedAppsRepository, viewModelScope)
     private var reloadJob: Job? = null
     private val catalog = combine(
-        installedAppsRepository.installedApps,
-        installedAppsRepository.pinnedApps,
+        installedAppsRepository.launcherApps,
         installedAppsRepository.isLoading,
         installedAppsRepository.error,
-    ) { apps, pins, loading, error -> Catalog(apps, pins, loading, error) }
+    ) { apps, loading, error -> Catalog(apps, loading, error) }
     private val display = combine(
         savedStateHandle.getStateFlow(KEY_SEARCH_QUERY, ""),
         savedStateHandle.getStateFlow(KEY_SEARCH_ACTIVE, false),
@@ -54,7 +49,8 @@ internal class AppsViewModel(
             preferences,
             error,
         ->
-        val positions = data.pins.withIndex().associate { it.value.componentId to it.index }
+        val pins = data.apps.pinned
+        val positions = pins.withIndex().associate { it.value.componentId to it.index }
         fun item(id: String, label: String, version: Long): AppItemUiModel {
             val index = positions[id]
             return AppItemUiModel(
@@ -63,26 +59,30 @@ internal class AppsViewModel(
                 index != null,
                 version,
                 canMoveEarlier = index != null && index > 0,
-                canMoveLater = index != null && index < data.pins.lastIndex,
+                canMoveLater = index != null && index < pins.lastIndex,
             )
         }
         val query = preferences.query.trim()
-        val apps = data.apps.asSequence().filter {
+        val apps = data.apps.visible.asSequence().filter {
             !preferences.searching || query.isEmpty() ||
                 it.label.contains(query, ignoreCase = true) ||
                 it.componentId.contains(query, ignoreCase = true)
         }.map { item(it.componentId, it.label, it.iconVersion) }.toList()
+        val hasApps = data.apps.visible.isNotEmpty() || data.apps.hidden.isNotEmpty()
         AppsUiState(
             searchQuery = preferences.query,
             isSearchActive = preferences.searching,
             viewMode = preferences.mode,
             allApps = apps,
-            pinnedApps = data.pins.map { item(it.componentId, it.label, it.iconVersion) },
-            isLoading = data.loading && data.apps.isEmpty(),
-            isRefreshing = data.loading && data.apps.isNotEmpty(),
+            pinnedApps = pins.map { item(it.componentId, it.label, it.iconVersion) },
+            hasHiddenApps = data.apps.hidden.isNotEmpty(),
+            isLoading = data.loading && !hasApps,
+            isRefreshing = data.loading && hasApps,
             error = error ?: data.error?.let { AppsError.Catalog },
             canDismissError = error != null,
         )
+    }.combine(visibility.state) { state, visibilityState ->
+        state.copy(visibility = visibilityState)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AppsUiState())
 
     fun onSearchQueryChanged(query: String) {
@@ -120,6 +120,7 @@ internal class AppsViewModel(
     fun dismissActionError() {
         actionError.value = null
     }
+
     fun refresh() {
         if (reloadJob?.isActive == true || uiState.value.isRefreshing) return
         reloadJob = viewModelScope.launch { installedAppsRepository.reload() }

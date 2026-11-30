@@ -1,23 +1,35 @@
 package dev.twotechy.inknest.data.repository.apps.impl
 
+import dev.twotechy.inknest.data.repository.TestUserPreferencesRepository
 import dev.twotechy.inknest.data.repository.preferences.UserPreferencesRepository
+import dev.twotechy.inknest.data.repository.preferences.impl.DataStoreUserPreferencesRepository
+import dev.twotechy.inknest.data.repository.testPreferencesDataStore
 import dev.twotechy.inknest.data.source.apps.InstalledAppsDataSource
 import dev.twotechy.inknest.model.AppInfo
+import dev.twotechy.inknest.model.HiddenApp
+import dev.twotechy.inknest.model.LauncherAppPreferences
 import dev.twotechy.inknest.model.PinnedApp
+import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AndroidInstalledAppsRepositoryTest {
+
+    @get:Rule
+    val tempFolder = TemporaryFolder()
 
     private val testDispatcher = UnconfinedTestDispatcher()
     private val testScope = TestScope(testDispatcher)
@@ -28,37 +40,17 @@ class AndroidInstalledAppsRepositoryTest {
         AppInfo("pkg.c/ActivityC", "Gamma"),
     )
 
-    private class FakePreferencesRepository : UserPreferencesRepository {
+    private class FakePreferencesRepository :
+        UserPreferencesRepository by
+        TestUserPreferencesRepository() {
         val pins = MutableStateFlow<List<String>>(emptyList())
-        override val appPreferences = kotlinx.coroutines.flow.flowOf(
-            dev.twotechy.inknest.model.AppPreferences(),
-        )
-        override suspend fun setDisplayMode(mode: dev.twotechy.inknest.model.DisplayMode) = Unit
-        override suspend fun setShowHomeHeatmap(show: Boolean) = Unit
-        override suspend fun setShowHomeStats(show: Boolean) = Unit
-        override suspend fun setShowHomePinnedApps(show: Boolean) = Unit
-        override suspend fun setOnboardingLauncherPending(pending: Boolean) = Unit
-        override suspend fun completeOnboarding() = Unit
-        override val pinnedComponentIds = pins
+        override val launcherAppPreferences = pins.map { LauncherAppPreferences(it) }
         var prunedValidIds: Set<String>? = null
-
-        override suspend fun pin(componentId: String) {
-            pins.value = pins.value + componentId
-        }
-
-        override suspend fun unpin(componentId: String) {
-            pins.value = pins.value - componentId
-        }
-
-        override suspend fun movePin(componentId: String, offset: Int) {
-            val list = pins.value.toMutableList()
-            val fromIndex = list.indexOf(componentId)
-            val item = list.removeAt(fromIndex)
-            list.add(fromIndex + offset, item)
-            pins.value = list
-        }
-
-        override suspend fun pruneStalePins(validComponentIds: Set<String>) {
+        override suspend fun reconcileLauncherApps(
+            validComponentIds: Set<String>,
+            installedAt: Map<String, Long>,
+            removedPackages: Set<String>,
+        ) {
             prunedValidIds = validComponentIds
             pins.value = pins.value.filter { validComponentIds.contains(it) }
         }
@@ -159,4 +151,124 @@ class AndroidInstalledAppsRepositoryTest {
         repo.reload()
         assertEquals(PinnedApp("pkg.a/ActivityA", "Updated", 2), repo.pinnedApps.first().single())
     }
+
+    @Test
+    fun `hiding affects every entry in the launcher but preserves the installed catalog`() =
+        testScope.runTest {
+            val prefs = realPreferences()
+            val reader = AppInfo("org.koreader.launcher/Reader", "KOReader", firstInstallTime = 10)
+            val shortcut = reader.copy(componentId = "org.koreader.launcher/Shortcut")
+            val all = sampleApps + listOf(reader, shortcut)
+            val source = FakeDataSource(all)
+            val repo = AndroidInstalledAppsRepository(source, prefs, backgroundScope)
+            repo.launcherApps.first { it.visible == all }
+            repo.pin(reader.componentId)
+            repo.pin(shortcut.componentId)
+            repo.launcherApps.first { it.pinned.size == 2 }
+
+            repo.hideApp(reader.componentId)
+            val hidden = repo.launcherApps.first { it.hidden.isNotEmpty() }
+            assertEquals(sampleApps, hidden.visible)
+            assertEquals(emptyList<PinnedApp>(), hidden.pinned)
+            assertEquals(hidden.pinned, repo.pinnedApps.first())
+            assertEquals(listOf(HiddenApp(reader.packageName, reader.label, reader)), hidden.hidden)
+            assertEquals(all, repo.installedApps.first())
+
+            source.fail = true
+            repo.reload()
+            assertEquals(hidden, repo.launcherApps.first())
+            repo.showApp(reader.packageName)
+            assertEquals(
+                emptyList<PinnedApp>(),
+                repo.launcherApps.first {
+                    it.visible == all
+                }.pinned,
+            )
+        }
+
+    @Test
+    fun `updates and temporary absence preserve hiding but a new installation clears it`() =
+        testScope.runTest {
+            val prefs = realPreferences()
+            val app = sampleApps.first().copy(firstInstallTime = 10)
+            val source = FakeDataSource(listOf(app))
+            val repo = AndroidInstalledAppsRepository(source, prefs, backgroundScope)
+            repo.launcherApps.first { it.visible.isNotEmpty() }
+            repo.hideApp(app.componentId)
+            repo.launcherApps.first { it.hidden.isNotEmpty() }
+
+            source.apps = emptyList()
+            repo.reload(setOf(app.packageName))
+            assertEquals(app.label, repo.launcherApps.first().hidden.single().label)
+            repo.reload()
+            val missing = HiddenApp(app.packageName, app.packageName)
+            repo.launcherApps.first { it.hidden == listOf(missing) }
+
+            val updated = app.copy(iconVersion = 20)
+            source.apps = listOf(updated)
+            repo.reload()
+            repo.launcherApps.first {
+                it.hidden ==
+                    listOf(HiddenApp(app.packageName, app.label, updated))
+            }
+            assertEquals(emptyList<AppInfo>(), repo.launcherApps.first().visible)
+
+            val reinstalled = app.copy(firstInstallTime = 30)
+            source.apps = listOf(reinstalled)
+            repo.reload()
+            assertEquals(
+                emptyList<HiddenApp>(),
+                repo.launcherApps.first {
+                    it.visible.isNotEmpty()
+                }.hidden,
+            )
+            assertEquals(
+                emptyMap<String, Long>(),
+                prefs.launcherAppPreferences.first().hiddenInstallTimes,
+            )
+        }
+
+    @Test
+    fun `recorded removal is retried if writing reconciliation fails`() = testScope.runTest {
+        val prefs = realPreferences()
+        var failReconciliation = false
+        val store = object : UserPreferencesRepository by prefs {
+            override suspend fun reconcileLauncherApps(
+                validComponentIds: Set<String>,
+                installedAt: Map<String, Long>,
+                removedPackages: Set<String>,
+            ) {
+                if (failReconciliation) throw IOException("Disk full")
+                prefs.reconcileLauncherApps(validComponentIds, installedAt, removedPackages)
+            }
+        }
+        val app = sampleApps.first()
+        val source = FakeDataSource(listOf(app))
+        val repo = AndroidInstalledAppsRepository(source, store, backgroundScope)
+        repo.launcherApps.first { it.visible.isNotEmpty() }
+        repo.hideApp(app.componentId)
+        repo.launcherApps.first { it.hidden.isNotEmpty() }
+        repo.recordPackageRemoval(app.packageName)
+
+        source.apps = emptyList()
+        failReconciliation = true
+        repo.reload()
+        assertNotNull(repo.error.first())
+        assertEquals(
+            mapOf(app.packageName to app.firstInstallTime),
+            prefs.launcherAppPreferences.first().hiddenInstallTimes,
+        )
+
+        failReconciliation = false
+        repo.reload()
+        repo.launcherApps.first { it.hidden.isEmpty() }
+        assertEquals(
+            emptyMap<String, Long>(),
+            prefs.launcherAppPreferences.first().hiddenInstallTimes,
+        )
+    }
+
+    private fun TestScope.realPreferences() = DataStoreUserPreferencesRepository(
+        testPreferencesDataStore(File(tempFolder.root, "apps.preferences_pb"), backgroundScope),
+    )
 }

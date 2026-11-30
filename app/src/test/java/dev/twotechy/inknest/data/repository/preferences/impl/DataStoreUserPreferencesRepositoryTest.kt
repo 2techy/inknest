@@ -1,16 +1,23 @@
 package dev.twotechy.inknest.data.repository.preferences.impl
 
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.twotechy.inknest.data.repository.testPreferencesDataStore
 import dev.twotechy.inknest.model.AppPreferences
+import dev.twotechy.inknest.model.AppVisibilityChange
 import dev.twotechy.inknest.model.DisplayMode
+import dev.twotechy.inknest.model.LauncherAppPreferences
 import java.io.File
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -101,6 +108,7 @@ class DataStoreUserPreferencesRepositoryTest {
             )
             val repository = DataStoreUserPreferencesRepository(store)
             repository.pin("reader/Activity")
+            repository.changeAppVisibility(AppVisibilityChange.Hide("hidden", 25))
             repository.setDisplayMode(DisplayMode.Color)
             repository.setShowHomeStats(false)
             repository.setOnboardingLauncherPending(true)
@@ -117,6 +125,10 @@ class DataStoreUserPreferencesRepositoryTest {
             )
             val repository = DataStoreUserPreferencesRepository(store)
             assertEquals(listOf("reader/Activity"), repository.pinnedComponentIds.first())
+            assertEquals(
+                mapOf("hidden" to 25L),
+                repository.launcherAppPreferences.first().hiddenInstallTimes,
+            )
             assertEquals(false, repository.appPreferences.first().showHomeStats)
             assertEquals(DisplayMode.Color, repository.appPreferences.first().displayMode)
             assertTrue(repository.appPreferences.first().onboardingLauncherPending)
@@ -157,15 +169,57 @@ class DataStoreUserPreferencesRepositoryTest {
     }
 
     @Test
-    fun `pruneStalePins removes IDs not present in valid set`() = testScope.runTest {
+    fun `reconciling the catalog removes pins absent from the valid set`() = testScope.runTest {
         val repo = createRepository()
         repo.pin("pkg.a/ActivityA")
         repo.pin("pkg.b/ActivityB")
         repo.pin("pkg.c/ActivityC")
 
-        repo.pruneStalePins(setOf("pkg.a/ActivityA", "pkg.c/ActivityC"))
+        repo.reconcileLauncherApps(setOf("pkg.a/ActivityA", "pkg.c/ActivityC"))
 
         assertEquals(listOf("pkg.a/ActivityA", "pkg.c/ActivityC"), repo.pinnedComponentIds.first())
+    }
+
+    @Test fun hidingIsAtomicAndRejectsConcurrentPinsForThePackage() = testScope.runTest {
+        val repo = createRepository()
+        assertEquals(LauncherAppPreferences(), repo.launcherAppPreferences.first())
+        listOf("pkg.b/B", "pkg.a/A", "pkg.c/C", "pkg.a/Other").forEach { repo.pin(it) }
+        coroutineScope {
+            launch { repo.changeAppVisibility(AppVisibilityChange.Hide("pkg.a", 123)) }
+            launch { repo.pin("pkg.a/StaleMenu") }
+        }
+        val remaining = LauncherAppPreferences(listOf("pkg.b/B", "pkg.c/C"), mapOf("pkg.a" to 123L))
+        assertEquals(remaining, repo.launcherAppPreferences.first())
+        repo.changeAppVisibility(AppVisibilityChange.Show("pkg.a"))
+        assertEquals(
+            remaining.copy(hiddenInstallTimes = emptyMap()),
+            repo.launcherAppPreferences.first(),
+        )
+        repo.pin("pkg.a/A")
+        assertEquals(remaining.pinnedComponentIds + "pkg.a/A", repo.pinnedComponentIds.first())
+    }
+
+    @Test fun failedVisibilityWriteKeepsPinsAndVisibility() = testScope.runTest {
+        val store = testPreferencesDataStore(
+            File(tmpFolder.newFolder(), "failed-visibility.preferences_pb"),
+            testScope,
+        )
+        val working = DataStoreUserPreferencesRepository(store)
+        working.pin("pkg.a/A")
+        val failing = DataStoreUserPreferencesRepository(object : DataStore<Preferences> by store {
+            override suspend fun updateData(
+                transform: suspend (Preferences) -> Preferences,
+            ): Preferences {
+                transform(store.data.first())
+                throw IOException("Disk full")
+            }
+        })
+        val original = working.launcherAppPreferences.first()
+        val error = runCatching {
+            failing.changeAppVisibility(AppVisibilityChange.Hide("pkg.a", 123))
+        }.exceptionOrNull()
+        assertTrue(error is IOException)
+        assertEquals(original, working.launcherAppPreferences.first())
     }
 
     @Test

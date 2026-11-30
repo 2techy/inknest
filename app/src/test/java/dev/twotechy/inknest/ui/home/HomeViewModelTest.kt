@@ -3,11 +3,11 @@ package dev.twotechy.inknest.ui.home
 import androidx.lifecycle.ViewModelStore
 import dev.twotechy.inknest.data.repository.TestReadingOpenRepository
 import dev.twotechy.inknest.data.repository.apps.InstalledAppsRepository
+import dev.twotechy.inknest.data.repository.apps.impl.UnconnectedInstalledAppsRepository
 import dev.twotechy.inknest.data.repository.reading.ReadingRepository
 import dev.twotechy.inknest.data.repository.reading.ReadingState
 import dev.twotechy.inknest.data.repository.reading.ReadingStatsRepository
 import dev.twotechy.inknest.data.repository.statistics.StatisticsRepository
-import dev.twotechy.inknest.model.AppInfo
 import dev.twotechy.inknest.model.PinnedApp
 import dev.twotechy.inknest.model.ReadingItem
 import dev.twotechy.inknest.model.ReadingItemId
@@ -77,14 +77,9 @@ class HomeViewModelTest {
 
     private fun viewModel() = HomeViewModel(
         reading,
-        object : InstalledAppsRepository {
-            override val installedApps = MutableStateFlow<List<AppInfo>>(emptyList())
+        object : InstalledAppsRepository by UnconnectedInstalledAppsRepository() {
             override val pinnedApps = pins
-            override val isLoading = MutableStateFlow(false)
             override suspend fun reload(retainPackages: Set<String>) = reloadApps()
-            override suspend fun pin(componentId: String) = Unit
-            override suspend fun unpin(componentId: String) = Unit
-            override suspend fun movePin(componentId: String, offset: Int) = Unit
         },
         object : ReadingStatsRepository {
             override val stats = this@HomeViewModelTest.stats

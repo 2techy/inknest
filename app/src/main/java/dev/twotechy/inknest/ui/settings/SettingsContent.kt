@@ -25,6 +25,11 @@ internal fun SettingsOverview(open: (SettingsPage) -> Unit) {
                 R.string.launcher_summary,
                 R.drawable.ic_nav_home_outline,
             ),
+            Triple(
+                SettingsPage.HiddenApps,
+                R.string.hidden_apps_summary,
+                R.drawable.ic_nav_apps_outline,
+            ),
             Triple(SettingsPage.About, R.string.about_summary, R.drawable.ic_settings_info),
         ).forEach { (page, description, icon) ->
             SettingsRow(

@@ -12,12 +12,7 @@ import dev.twotechy.inknest.ui.components.ScreenHeader
 import dev.twotechy.inknest.ui.components.SearchField
 
 @Composable
-internal fun AppsTopBar(
-    state: AppsUiState,
-    onSearchQueryChanged: (String) -> Unit,
-    onSearchActiveChanged: (Boolean) -> Unit,
-    onToggleViewMode: () -> Unit,
-) {
+internal fun AppsTopBar(state: AppsUiState, actions: AppsActions) {
     if (state.isSearchActive) {
         val searchFocus = remember { FocusRequester() }
         LaunchedEffect(searchFocus) { searchFocus.requestFocus() }
@@ -25,21 +20,21 @@ internal fun AppsTopBar(
             state.searchQuery,
             stringResource(R.string.search_apps_hint),
             searchFocus,
-            onSearchQueryChanged,
-            onClose = { onSearchActiveChanged(false) },
+            actions.onSearchQueryChanged,
+            onClose = { actions.onSearchActiveChanged(false) },
             showClearAction = true,
         )
     } else {
         ScreenHeader(stringResource(R.string.apps_title)) {
             HeaderIconButton(R.drawable.ic_search, stringResource(R.string.search_apps)) {
-                onSearchActiveChanged(true)
+                actions.onSearchActiveChanged(true)
             }
             val grid = state.viewMode == AppsViewMode.Grid
             HeaderIconButton(
                 if (grid) R.drawable.ic_view_list else R.drawable.ic_view_grid,
                 stringResource(if (grid) R.string.switch_to_list else R.string.switch_to_grid),
                 placement = HeaderIconPlacement.Centered,
-                onClick = onToggleViewMode,
+                onClick = actions.onToggleViewMode,
             )
         }
     }

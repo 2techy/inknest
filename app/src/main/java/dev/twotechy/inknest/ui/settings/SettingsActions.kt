@@ -25,5 +25,6 @@ internal data class SettingsActions(
     val retry: () -> Unit,
     val dismiss: () -> Unit,
     val retryAcknowledgements: () -> Unit,
+    val hiddenApps: HiddenAppsSettingsActions,
     val updates: UpdateSettingsActions = UpdateSettingsActions(),
 )

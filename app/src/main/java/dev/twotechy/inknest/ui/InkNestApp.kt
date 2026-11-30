@@ -152,6 +152,7 @@ private fun InkNestContent(
                             container.appLanguageController,
                             isDefaultLauncher,
                             container.appUpdateInstaller,
+                            container.appIconLoader,
                         ),
                         onReviewSetup = {
                             onboarding.restart()
