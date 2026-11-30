@@ -6,13 +6,15 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.twotechy.inknest.model.ReadingItemId
+import dev.twotechy.inknest.ui.settings.SettingsPage
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 internal class AppNavigationViewModel(private val savedState: SavedStateHandle) : ViewModel() {
     val selected = savedState.getStateFlow("selectedDestination", TopLevelDestination.Home.name)
-    val settingsPage = savedState.getStateFlow("settingsPage", "Overview")
+    val settingsPage = savedState.getStateFlow("settingsPage", SettingsPage.Overview.name)
+    val settingsEntryPage = savedState.getStateFlow("settingsEntryPage", SettingsPage.Overview.name)
     private val details = MutableStateFlow(
         savedState.get<ArrayList<String>>("detailStack").orEmpty()
             .chunked(3).mapNotNull(DetailDestination::restore),
@@ -25,6 +27,9 @@ internal class AppNavigationViewModel(private val savedState: SavedStateHandle) 
 
     fun openSettingsPage(page: String) {
         savedState["settingsPage"] = page
+    }
+    fun openHiddenAppsSettings() {
+        select(TopLevelDestination.Settings, SettingsPage.HiddenApps)
     }
     fun openStatsDay(day: LocalDate) {
         if (onboardingVisible.value) return
@@ -81,7 +86,8 @@ internal class AppNavigationViewModel(private val savedState: SavedStateHandle) 
         setDetails(emptyList())
         savedState["setupEntry"] = SetupEntry.Review.name
         setupOffered = true
-        savedState["settingsPage"] = "Overview"
+        savedState["settingsPage"] = SettingsPage.Overview.name
+        savedState["settingsEntryPage"] = SettingsPage.Overview.name
         savedState["onboardingVisible"] = true
     }
     private var initialLaunchHandled = false
@@ -93,7 +99,8 @@ internal class AppNavigationViewModel(private val savedState: SavedStateHandle) 
         if (isHome && !fromHistory) {
             setDetails(emptyList())
             savedState["selectedDestination"] = TopLevelDestination.Home.name
-            savedState["settingsPage"] = "Overview"
+            savedState["settingsPage"] = SettingsPage.Overview.name
+            savedState["settingsEntryPage"] = SettingsPage.Overview.name
             savedState["onboardingVisible"] = false
         }
     }
@@ -114,7 +121,9 @@ internal class AppNavigationViewModel(private val savedState: SavedStateHandle) 
         select(MainDestinations.find { it.name == previous } ?: TopLevelDestination.Home)
     }
 
-    fun select(destination: TopLevelDestination) {
+    fun select(destination: TopLevelDestination) = select(destination, SettingsPage.Overview)
+
+    private fun select(destination: TopLevelDestination, settingsEntry: SettingsPage) {
         if (destination == TopLevelDestination.Settings && selected.value != destination.name) {
             savedState["settingsReturnDestination"] = selected.value
         }
@@ -122,7 +131,8 @@ internal class AppNavigationViewModel(private val savedState: SavedStateHandle) 
         setDetails(emptyList())
         cancelOnboardingLauncherRequest()
         session.value++
-        savedState["settingsPage"] = "Overview"
+        savedState["settingsPage"] = settingsEntry.name
+        savedState["settingsEntryPage"] = settingsEntry.name
         savedState["onboardingVisible"] = false
         setupOffered = true
         savedState["selectedDestination"] = destination.name

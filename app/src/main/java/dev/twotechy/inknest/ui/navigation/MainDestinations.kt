@@ -57,14 +57,18 @@ internal fun HomeDestination(
 }
 
 @Composable
-internal fun AppsDestination(container: AppContainer, padding: PaddingValues) {
+internal fun AppsDestination(
+    container: AppContainer,
+    navigation: AppNavigationViewModel,
+    padding: PaddingValues,
+) {
     val apps: AppsViewModel = viewModel(factory = container.appsViewModelFactory)
     AppsRoute(
         viewModel = apps,
         appLauncher = container.appLauncher,
         appIconLoader = container.appIconLoader,
-        modifier = Modifier.fillMaxSize(),
         contentPadding = padding,
+        onOpenHiddenApps = navigation::openHiddenAppsSettings,
     )
 }
 

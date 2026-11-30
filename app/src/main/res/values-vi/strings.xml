@@ -4,8 +4,11 @@
     <string name="search_apps_hint">Tìm ứng dụng…</string>
     <string name="close_search">Đóng tìm kiếm</string>
     <string name="search_apps">Tìm ứng dụng</string>
-    <string name="switch_to_list">Xem dạng danh sách</string>
-    <string name="switch_to_grid">Xem dạng lưới</string>
+    <string name="apps_menu_layout">Bố cục</string>
+    <string name="apps_options">Tùy chọn ứng dụng</string>
+    <string name="apps_sort_name_ascending">Tên (A–Z)</string>
+    <string name="apps_sort_name_descending">Tên (Z–A)</string>
+    <string name="apps_sort_recently_installed">Cài gần đây</string>
     <string name="hide_app">Ẩn ứng dụng</string>
     <string name="hide_app_confirm">Ẩn</string>
     <string name="hide_app_title">Ẩn %1$s?</string>
@@ -281,6 +284,9 @@
     <string name="library_menu_sort">Sắp xếp theo</string>
     <string name="library_layout_grid">Lưới</string>
     <string name="library_layout_list">Danh sách</string>
+    <string name="sort_by">Sắp xếp theo</string>
+    <string name="layout_grid">Lưới</string>
+    <string name="layout_list">Danh sách</string>
     <string name="language_title">Ngôn ngữ</string>
     <string name="language_system">Theo hệ thống</string>
     <string name="apps_refresh_failed">Không thể làm mới ứng dụng. Hãy thử lại.</string>

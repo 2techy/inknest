@@ -20,7 +20,12 @@ internal class AppsViewModel(
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private data class Catalog(val apps: LauncherApps, val loading: Boolean, val error: String?)
-    private data class Display(val query: String, val searching: Boolean, val mode: AppsViewMode)
+    private data class Display(
+        val query: String,
+        val searching: Boolean,
+        val mode: AppsViewMode,
+        val sort: AppsSort,
+    )
 
     private val actionError = MutableStateFlow<AppsError?>(null)
     val visibility = AppVisibilityStateHolder(installedAppsRepository, viewModelScope)
@@ -34,13 +39,15 @@ internal class AppsViewModel(
         savedStateHandle.getStateFlow(KEY_SEARCH_QUERY, ""),
         savedStateHandle.getStateFlow(KEY_SEARCH_ACTIVE, false),
         savedStateHandle.getStateFlow(KEY_VIEW_MODE, AppsViewMode.Grid.name),
-    ) { query, searching, mode ->
+        savedStateHandle.getStateFlow(KEY_SORT, AppsSort.NameAscending.name),
+    ) { query, searching, mode, sort ->
         Display(
             query,
             searching,
             AppsViewMode.entries.find {
                 it.name == mode
             } ?: AppsViewMode.Grid,
+            AppsSort.entries.find { it.name == sort } ?: AppsSort.NameAscending,
         )
     }
 
@@ -63,17 +70,24 @@ internal class AppsViewModel(
             )
         }
         val query = preferences.query.trim()
-        val apps = data.apps.visible.asSequence().filter {
-            !preferences.searching || query.isEmpty() ||
+        val visible = data.apps.visible
+        val matches = if (preferences.searching && query.isNotEmpty()) {
+            visible.filter {
                 it.label.contains(query, ignoreCase = true) ||
-                it.componentId.contains(query, ignoreCase = true)
-        }.map { item(it.componentId, it.label, it.iconVersion) }.toList()
+                    it.componentId.contains(query, ignoreCase = true)
+            }
+        } else {
+            visible
+        }
         val hasApps = data.apps.visible.isNotEmpty() || data.apps.hidden.isNotEmpty()
         AppsUiState(
             searchQuery = preferences.query,
             isSearchActive = preferences.searching,
             viewMode = preferences.mode,
-            allApps = apps,
+            sort = preferences.sort,
+            allApps = preferences.sort.order(matches).map {
+                item(it.componentId, it.label, it.iconVersion)
+            },
             pinnedApps = pins.map { item(it.componentId, it.label, it.iconVersion) },
             hasHiddenApps = data.apps.hidden.isNotEmpty(),
             isLoading = data.loading && !hasApps,
@@ -99,6 +113,9 @@ internal class AppsViewModel(
         } else {
             AppsViewMode.List.name
         }
+    }
+    fun sortBy(sort: AppsSort) {
+        savedStateHandle[KEY_SORT] = sort.name
     }
     fun pin(componentId: String) = updatePins { installedAppsRepository.pin(componentId) }
     fun unpin(componentId: String) = updatePins { installedAppsRepository.unpin(componentId) }
@@ -129,5 +146,6 @@ internal class AppsViewModel(
         const val KEY_SEARCH_QUERY = "appsSearchQuery"
         const val KEY_SEARCH_ACTIVE = "appsSearchActive"
         const val KEY_VIEW_MODE = "appsViewMode"
+        const val KEY_SORT = "appsSort"
     }
 }

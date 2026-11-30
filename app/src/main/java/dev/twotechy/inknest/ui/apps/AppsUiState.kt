@@ -6,6 +6,7 @@ internal data class AppsUiState(
     val searchQuery: String = "",
     val isSearchActive: Boolean = false,
     val viewMode: AppsViewMode = AppsViewMode.Grid,
+    val sort: AppsSort = AppsSort.NameAscending,
     val pinnedApps: List<AppItemUiModel> = emptyList(),
     val allApps: List<AppItemUiModel> = emptyList(),
     val hasHiddenApps: Boolean = false,

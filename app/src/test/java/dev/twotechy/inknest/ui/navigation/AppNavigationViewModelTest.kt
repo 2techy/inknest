@@ -2,6 +2,8 @@ package dev.twotechy.inknest.ui.navigation
 
 import androidx.lifecycle.SavedStateHandle
 import dev.twotechy.inknest.model.ReadingItemId
+import dev.twotechy.inknest.ui.settings.SettingsNavigation
+import dev.twotechy.inknest.ui.settings.SettingsPage
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -71,6 +73,34 @@ class AppNavigationViewModelTest {
         vm.searchLibrary()
         vm.goHome()
         assertEquals(false, vm.consumeLibrarySearch())
+    }
+
+    @Test fun hiddenAppsShortcutReturnsDirectlyToAppsAfterRecreation() {
+        val saved = SavedStateHandle()
+        val vm = AppNavigationViewModel(saved)
+        vm.select(TopLevelDestination.Apps)
+        vm.openHiddenAppsSettings()
+        assertEquals(TopLevelDestination.Settings.name, vm.selected.value)
+        assertEquals(SettingsPage.HiddenApps.name, vm.settingsPage.value)
+
+        val restored = AppNavigationViewModel(
+            SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) }),
+        )
+        fun backFromHiddenApps() = SettingsNavigation(
+            SettingsPage.valueOf(restored.settingsPage.value),
+            { restored.openSettingsPage(it.name) },
+            restored::leaveSettings,
+            SettingsPage.valueOf(restored.settingsEntryPage.value),
+        ).back()
+
+        backFromHiddenApps()
+        assertEquals(TopLevelDestination.Apps.name, restored.selected.value)
+
+        restored.select(TopLevelDestination.Settings)
+        restored.openSettingsPage(SettingsPage.HiddenApps.name)
+        backFromHiddenApps()
+        assertEquals(TopLevelDestination.Settings.name, restored.selected.value)
+        assertEquals(SettingsPage.Overview.name, restored.settingsPage.value)
     }
 
     private fun restoredApps() = AppNavigationViewModel(

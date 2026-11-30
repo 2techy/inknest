@@ -103,8 +103,6 @@ private fun InkNestContent(
 ) {
     val selected by navigation.selected.collectAsStateWithLifecycle()
     val tab = TopLevelDestination.valueOf(selected)
-    val pageName by navigation.settingsPage.collectAsStateWithLifecycle()
-    val page = SettingsPage.entries.find { it.name == pageName } ?: SettingsPage.Overview
     val setupVisible by navigation.onboardingVisible.collectAsStateWithLifecycle()
     val details by navigation.detailStack.collectAsStateWithLifecycle()
     val saveableStateHolder = rememberSaveableStateHolder()
@@ -113,7 +111,6 @@ private fun InkNestContent(
         navigation.cancelOnboardingLauncherRequest()
         if (setupVisible) onboarding.discardLauncherCheckpoint()
     }
-    val openPage = { value: SettingsPage -> navigation.openSettingsPage(value.name) }
     HomeBackHandler(tab, isDefaultLauncher, navigation::goHome)
 
     val showNavigation = !setupVisible && tab != TopLevelDestination.Settings &&
@@ -142,11 +139,11 @@ private fun InkNestContent(
 
                     TopLevelDestination.Home -> HomeDestination(container, navigation, padding)
 
-                    TopLevelDestination.Apps -> AppsDestination(container, padding)
+                    TopLevelDestination.Apps -> AppsDestination(container, navigation, padding)
 
                     TopLevelDestination.Settings -> SettingsRoute(
                         viewModel = settings,
-                        navigation = SettingsNavigation(page, openPage, navigation::leaveSettings),
+                        navigation = settingsNavigation(navigation),
                         environment = SettingsEnvironment(
                             launcher,
                             container.appLanguageController,
@@ -168,6 +165,18 @@ private fun InkNestContent(
             }
         }
     }
+}
+
+@Composable
+private fun settingsNavigation(navigation: AppNavigationViewModel): SettingsNavigation {
+    val pageName by navigation.settingsPage.collectAsStateWithLifecycle()
+    val entryName by navigation.settingsEntryPage.collectAsStateWithLifecycle()
+    return SettingsNavigation(
+        page = SettingsPage.entries.find { it.name == pageName } ?: SettingsPage.Overview,
+        openPage = { navigation.openSettingsPage(it.name) },
+        exit = navigation::leaveSettings,
+        entryPage = SettingsPage.entries.find { it.name == entryName } ?: SettingsPage.Overview,
+    )
 }
 
 @Composable

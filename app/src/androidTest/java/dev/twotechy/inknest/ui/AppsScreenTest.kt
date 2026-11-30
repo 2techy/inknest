@@ -33,6 +33,7 @@ import dev.twotechy.inknest.ui.apps.AppItemUiModel
 import dev.twotechy.inknest.ui.apps.AppsActions
 import dev.twotechy.inknest.ui.apps.AppsRoute
 import dev.twotechy.inknest.ui.apps.AppsScreen
+import dev.twotechy.inknest.ui.apps.AppsSort
 import dev.twotechy.inknest.ui.apps.AppsUiState
 import dev.twotechy.inknest.ui.apps.AppsViewMode
 import dev.twotechy.inknest.ui.apps.AppsViewModel
@@ -85,6 +86,8 @@ class AppsScreenTest {
                         onSearchQueryChanged = { state.value = state.value.copy(searchQuery = it) },
                         onSearchActiveChanged = {},
                         onToggleViewMode = {},
+                        onSortBy = {},
+                        onOpenHiddenApps = {},
                         item = AppItemActions(
                             launch = { launches.add(it) },
                             openInfo = { appInfo.add(it) },
@@ -193,6 +196,8 @@ class AppsScreenTest {
                     onSearchQueryChanged = { query.value = it },
                     onSearchActiveChanged = {},
                     onToggleViewMode = {},
+                    onSortBy = {},
+                    onOpenHiddenApps = {},
                     item = AppItemActions(
                         launch = {},
                         openInfo = {},
@@ -222,7 +227,7 @@ class AppsScreenTest {
         val launcher = AppLauncher(context)
         val icons = AppIconLoader({ null })
         show(320f, 1.5f) {
-            AppsRoute(viewModel, launcher, icons, Modifier, PaddingValues())
+            AppsRoute(viewModel, launcher, icons, PaddingValues(), onOpenHiddenApps = {})
         }
         val hide = context.getString(R.string.hide_app)
         val title = context.getString(R.string.hide_app_title, app.label)
@@ -247,8 +252,62 @@ class AppsScreenTest {
         awaitText(context.getString(R.string.no_visible_apps), true)
         awaitText(app.label, false)
 
-        awaitText(context.getString(R.string.switch_to_list), true)
+        awaitText(context.getString(R.string.apps_options), true)
         awaitText(context.getString(R.string.no_visible_apps_detail), true)
+    }
+
+    @Test fun optionsOffersSortingLayoutAndHiddenAppsAtLargeFont() {
+        val app = AppInfo("test.reader/Main", "Reader app")
+        val viewModel = AppsViewModel(VisibilityTestAppsRepository(app), SavedStateHandle())
+        val launcher = AppLauncher(context)
+        val icons = AppIconLoader({ null })
+        var openedHiddenApps = false
+        show(320f, 1.5f) {
+            AppsRoute(viewModel, launcher, icons, PaddingValues()) {
+                openedHiddenApps = true
+            }
+        }
+
+        val options = context.getString(R.string.apps_options)
+        val sort = context.getString(R.string.sort_by)
+        val descending = context.getString(R.string.apps_sort_name_descending)
+        val layout = context.getString(R.string.apps_menu_layout)
+        val list = context.getString(R.string.layout_list)
+        val grid = context.getString(R.string.layout_grid)
+        val back = context.getString(R.string.back)
+        val hidden = context.getString(R.string.hidden_apps)
+
+        click(options)
+        awaitText(sort, true)
+        click(sort)
+        awaitText(descending, true)
+        click(descending)
+        awaitText(descending, false)
+        click(options)
+        awaitText(sort, true)
+        click(sort)
+        awaitText(descending, true)
+        assertEquals(AppsSort.NameDescending, viewModel.uiState.value.sort)
+        click(back)
+        awaitText(layout, true)
+        awaitText(list, false)
+        click(layout)
+        awaitText(list, true)
+        click(grid)
+        awaitText(list, false)
+        assertEquals(AppsViewMode.Grid, viewModel.uiState.value.viewMode)
+        click(options)
+        awaitText(layout, true)
+        click(layout)
+        awaitText(list, true)
+        click(list)
+        awaitText(list, false)
+        assertEquals(AppsViewMode.List, viewModel.uiState.value.viewMode)
+        click(options)
+        awaitText(hidden, true)
+        click(hidden)
+        awaitText(hidden, false)
+        assertTrue(openedHiddenApps)
     }
 
     private fun bounds(node: AccessibilityNodeInfo): Rect = Rect().also(node::getBoundsInScreen)
