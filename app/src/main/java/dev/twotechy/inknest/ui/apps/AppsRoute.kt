@@ -39,7 +39,11 @@ internal fun AppsRoute(
             onSortBy = viewModel::sortBy,
             onOpenHiddenApps = navigation.openHiddenApps,
             item = AppItemActions(
-                launch = rememberAppLaunchAction(appLauncher, viewModel::refresh),
+                launch = rememberAppLaunchAction(
+                    appLauncher,
+                    viewModel::refresh,
+                    navigation.openSettings,
+                ),
                 openInfo = { componentId ->
                     if (!appLauncher.openAppInfo(componentId)) {
                         Toast.makeText(

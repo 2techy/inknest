@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
 import androidx.core.content.ContextCompat
+import dev.twotechy.inknest.R
 import dev.twotechy.inknest.data.source.apps.InstalledAppsDataSource
 import dev.twotechy.inknest.model.AppInfo
+import dev.twotechy.inknest.model.SettingsAppShortcut
 import java.text.Collator
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -33,9 +35,9 @@ internal class AndroidInstalledAppsDataSource(
 
         val selfPackage = context.packageName
 
-        resolveInfos
+        val installed = resolveInfos
             .filter { resolveInfo ->
-                // Do not show InkNest itself in the app drawer
+                // The Settings shortcut is the only entry for this package.
                 resolveInfo.activityInfo.packageName != selfPackage
             }
             .map { resolveInfo ->
@@ -48,7 +50,14 @@ internal class AndroidInstalledAppsDataSource(
                 }
                 AppInfo(componentId, label, info.lastUpdateTime, info.firstInstallTime)
             }
-            .distinctBy(AppInfo::componentId)
+        val self = packageManager.getPackageInfo(selfPackage, 0)
+        val settings = AppInfo(
+            SettingsAppShortcut.componentId(selfPackage),
+            localized.getString(R.string.inknest_settings_shortcut),
+            self.lastUpdateTime,
+            self.firstInstallTime,
+        )
+        (installed + settings).distinctBy(AppInfo::componentId)
             .sortedWith { a, b ->
                 val labelCompare = collator.compare(a.label, b.label)
                 if (labelCompare != 0) labelCompare else a.componentId.compareTo(b.componentId)

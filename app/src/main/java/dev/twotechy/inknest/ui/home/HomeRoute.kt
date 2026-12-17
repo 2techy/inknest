@@ -42,7 +42,11 @@ internal fun HomeRoute(
                 content?.current?.let { viewModel.bookOpening.actions.open(it.id) }
             },
             refresh = viewModel::refresh,
-            launchApp = rememberAppLaunchAction(appLauncher, viewModel::refreshApps),
+            launchApp = rememberAppLaunchAction(
+                appLauncher,
+                viewModel::refreshApps,
+                navigation.settings,
+            ),
             openStats = navigation.stats,
             openApps = navigation.apps,
             settings = navigation.settings,

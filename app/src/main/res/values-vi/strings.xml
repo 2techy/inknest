@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">InkNest Launcher</string>
     <string name="apps_title">Ứng dụng</string>
+    <string name="inknest_settings_shortcut">Cài đặt InkNest</string>
     <string name="search_apps_hint">Tìm ứng dụng…</string>
     <string name="close_search">Đóng tìm kiếm</string>
     <string name="search_apps">Tìm ứng dụng</string>

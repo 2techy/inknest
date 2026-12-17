@@ -4,11 +4,14 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.drawable.Drawable
 import android.os.LocaleList
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.content.res.ResourcesCompat
+import dev.twotechy.inknest.R
 import dev.twotechy.inknest.model.PackIcon
+import dev.twotechy.inknest.model.SettingsAppShortcut
 import kotlinx.coroutines.CancellationException
 
 internal class AndroidAppIconDecoder(private val context: Context) : AppIconDecoder {
@@ -19,19 +22,15 @@ internal class AndroidAppIconDecoder(private val context: Context) : AppIconDeco
             setLocales(LocaleList.forLanguageTags(request.locale))
             densityDpi = request.densityDpi
         }
-        val packageManager = context.createConfigurationContext(configuration).packageManager
+        val configuredContext = context.createConfigurationContext(configuration)
+        val packageManager = configuredContext.packageManager
         return try {
             val custom = request.custom?.let { packed(packageManager, it, request) }
             val themed = custom ?: request.automatic?.let {
                 packed(packageManager, it, request)
             }
             if (themed != null) return themed
-            val drawable = if (parts[1].isEmpty()) {
-                packageManager.getApplicationIcon(parts[0])
-            } else {
-                val component = ComponentName(parts[0], parts[1])
-                packageManager.getActivityInfo(component, 0).loadIcon(packageManager)
-            }
+            val drawable = defaultIcon(configuredContext, request.componentId, parts) ?: return null
             AndroidAppIconRasterizer.render(drawable, request)
                 .asImageBitmap()
         } catch (cancelled: CancellationException) {
@@ -39,6 +38,27 @@ internal class AndroidAppIconDecoder(private val context: Context) : AppIconDeco
         } catch (_: Exception) {
             // Package/resource changes can invalidate an icon while the catalog is refreshing.
             null
+        }
+    }
+
+    private fun defaultIcon(
+        configuredContext: Context,
+        componentId: String,
+        parts: List<String>,
+    ): Drawable? {
+        if (componentId == SettingsAppShortcut.componentId(context.packageName)) {
+            return ResourcesCompat.getDrawable(
+                configuredContext.resources,
+                R.drawable.ic_settings_outline,
+                configuredContext.theme,
+            )
+        }
+        val (packageName, activityName) = parts
+        val manager = configuredContext.packageManager
+        return if (activityName.isEmpty()) {
+            manager.getApplicationIcon(packageName)
+        } else {
+            manager.getActivityInfo(ComponentName(packageName, activityName), 0).loadIcon(manager)
         }
     }
 
