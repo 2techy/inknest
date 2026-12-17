@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item component="ComponentInfo{dev.inknest.fixture/.Reader}" drawable="@drawable/icon_pack_test_reading" />
+    <item component="dev.inknest.fixture/.Library" drawable="icon_pack_test_library" />
+    <item component="dev.inknest.shared/.Main" drawable="icon_pack_test_reading" />
+    <item component="dev.inknest.missing/.Main" drawable="icon_pack_test_missing" />
+</resources>

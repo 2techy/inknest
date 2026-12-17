@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <category title="Reading" />
+    <item drawable="icon_pack_test_library" />
+    <item drawable="icon_pack_test_missing" />
+    <item drawable="icon_pack_test_manual" />
+</resources>

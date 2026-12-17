@@ -2,18 +2,26 @@ package dev.twotechy.inknest.platform.icons
 
 import androidx.collection.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
+import dev.twotechy.inknest.model.IconTheme
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 
 internal class AppIconLoader(
     private val source: AppIconDecoder,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    val theme: StateFlow<IconTheme?> = MutableStateFlow(null),
+    byteLimit: Int? = null,
 ) {
-    // Keep the existing bound: 100 icons, each 128 x 128 pixels (roughly 6 MiB).
-    private val cache = LruCache<AppIconRequest, ImageBitmap>(100)
+    private val cache = object : LruCache<AppIconRequest, ImageBitmap>(byteLimit ?: 100) {
+        override fun sizeOf(key: AppIconRequest, value: ImageBitmap): Int =
+            if (byteLimit == null) 1 else value.asAndroidBitmap().allocationByteCount
+    }
 
     // Only a RAM lookup: safe to use when initializing a composable's state.
     fun peekIcon(request: AppIconRequest): ImageBitmap? = cache[request]
