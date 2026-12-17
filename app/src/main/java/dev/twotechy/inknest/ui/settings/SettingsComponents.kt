@@ -37,7 +37,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import dev.twotechy.inknest.R
 import dev.twotechy.inknest.ui.components.ActionButton
 import dev.twotechy.inknest.ui.theme.InkBorder
@@ -54,7 +53,6 @@ internal fun SettingsRow(
     descriptionFormat: SettingsDescriptionFormat = SettingsDescriptionFormat.Summary,
     onClick: () -> Unit,
 ) {
-    val dividerInset = if (icon == null) 0.dp else InkSettingsTokens.leadingSize + InkSpacing.md
     Column {
         Row(
             Modifier.fillMaxWidth().heightIn(min = InkSettingsTokens.rowMinHeight)
@@ -92,7 +90,7 @@ internal fun SettingsRow(
                 )
             }
         }
-        SettingsDivider(startInset = dividerInset)
+        SettingsDivider()
     }
 }
 
@@ -135,9 +133,8 @@ internal fun SettingsToggle(
 }
 
 @Composable
-private fun SettingsDivider(startInset: Dp = 0.dp) {
+private fun SettingsDivider() {
     HorizontalDivider(
-        modifier = Modifier.padding(start = startInset),
         thickness = InkBorder.thin,
         color = MaterialTheme.colorScheme.outlineVariant,
     )
