@@ -2,14 +2,13 @@ package dev.twotechy.inknest.platform.icons
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.res.Configuration
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.drawable.Drawable
 import android.os.LocaleList
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.core.graphics.createBitmap
+import androidx.core.content.res.ResourcesCompat
+import dev.twotechy.inknest.model.PackIcon
 import kotlinx.coroutines.CancellationException
 
 internal class AndroidAppIconDecoder(private val context: Context) : AppIconDecoder {
@@ -22,9 +21,19 @@ internal class AndroidAppIconDecoder(private val context: Context) : AppIconDeco
         }
         val packageManager = context.createConfigurationContext(configuration).packageManager
         return try {
-            val component = ComponentName(parts[0], parts[1])
-            val activityInfo = packageManager.getActivityInfo(component, 0)
-            drawableToBitmap(activityInfo.loadIcon(packageManager)).asImageBitmap()
+            val custom = request.custom?.let { packed(packageManager, it, request) }
+            val themed = custom ?: request.automatic?.let {
+                packed(packageManager, it, request)
+            }
+            if (themed != null) return themed
+            val drawable = if (parts[1].isEmpty()) {
+                packageManager.getApplicationIcon(parts[0])
+            } else {
+                val component = ComponentName(parts[0], parts[1])
+                packageManager.getActivityInfo(component, 0).loadIcon(packageManager)
+            }
+            AndroidAppIconRasterizer.render(drawable, request)
+                .asImageBitmap()
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -33,11 +42,28 @@ internal class AndroidAppIconDecoder(private val context: Context) : AppIconDeco
         }
     }
 
-    private fun drawableToBitmap(drawable: Drawable): Bitmap {
-        val bitmap = createBitmap(128, 128)
-        val canvas = Canvas(bitmap)
-        drawable.setBounds(0, 0, canvas.width, canvas.height)
-        drawable.draw(canvas)
-        return bitmap
+    private fun packed(
+        manager: PackageManager,
+        icon: PackIcon,
+        request: AppIconRequest,
+    ): ImageBitmap? = try {
+        val pkg = icon.pack.packageName
+        val resources = manager.getResourcesForApplication(pkg)
+        val id =
+            resources.getIdentifier(icon.name, "drawable", pkg).takeIf { it != 0 }
+                ?: resources.getIdentifier(icon.name, "mipmap", pkg)
+        if (id == 0 ||
+            resources.getResourcePackageName(id) != pkg
+        ) {
+            null
+        } else {
+            ResourcesCompat.getDrawable(resources, id, null)?.let {
+                AndroidAppIconRasterizer.render(it, request).asImageBitmap()
+            }
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
     }
 }
