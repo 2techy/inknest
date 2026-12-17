@@ -8,7 +8,7 @@ Shared rules for readable, static E-Ink interfaces. Read token values directly f
 
 Foundation tokens (`InkSpacing`, `InkRadius`, `InkBorder`, `InkPalette`, `InkTextStyles`) feed semantic component/layout tokens and Material typography/colors/shapes. Screens reuse these definitions instead of copying dimensions.
 
-Home branding/clock use system serif; other text uses system sans-serif. Text uses sp and follows system font scale. Use body styles for essential instructions, allow full book titles to wrap and keep app labels to two lines. The Home mark uses the original launcher artwork without adaptive-icon padding.
+Home branding/clock use system serif; other text uses system sans-serif. Text uses sp and follows system font scale. Use body styles for essential instructions, allow full book titles to wrap and limit visible app labels to two lines. The Home mark uses the original launcher artwork without adaptive-icon padding.
 
 ## Spacing and dimensions
 
@@ -34,7 +34,7 @@ Transitions, menus and dialogs stay static: no decorative animation, ripple, sha
 
 | Image cache | Contract |
 | --- | --- |
-| App icons | Shared RAM cache, 100 icons at 128px; keys include component/version and locale/density. IO misses use an initial-letter fallback. |
+| App icons | The launcher caches up to 100 icons at 128px. The picker has a separate 4 MiB thumbnail cache. Keys include component/version, locale/density, shape and outline mode, size normalization and the chosen pack icon when present. Loading runs on IO. If the original icon cannot load after pack fallbacks, use the initial letter. |
 | Decoded book covers | Shared retained-allocation LRU capped at one eighth of the app heap; keys include immutable URI, display mode and 64px size buckets capped at 480px. Active references/temporary buffers are outside this budget. At most two different keys decode concurrently; duplicate requests share work independently of caller cancellation. Grayscale requests prefer RGB565, Color uses ARGB8888; transparency may require ARGB8888. Grayscale is applied at render time. |
 
 Home/Library share a static book placeholder and IO decoding. Clear/disconnect invalidates decoded covers and prevents stale in-flight work restoring them. No bitmap belongs in ViewModels or saved state. Disk thumbnails follow the [reading-cache contract](reading-cache.md).
