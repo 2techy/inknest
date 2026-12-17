@@ -7,6 +7,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import dev.twotechy.inknest.R
+import dev.twotechy.inknest.model.SettingsAppShortcut
 import dev.twotechy.inknest.platform.apps.AppLauncher
 import dev.twotechy.inknest.platform.apps.LaunchResult
 
@@ -14,11 +15,18 @@ import dev.twotechy.inknest.platform.apps.LaunchResult
 internal fun rememberAppLaunchAction(
     launcher: AppLauncher,
     onUnavailable: () -> Unit,
+    onOpenSettings: () -> Unit,
 ): (String) -> Unit {
     val context = LocalContext.current
     val latestOnUnavailable by rememberUpdatedState(onUnavailable)
-    return remember(launcher, context) {
-        { componentId ->
+    val latestOnOpenSettings by rememberUpdatedState(onOpenSettings)
+    val settingsId = SettingsAppShortcut.componentId(context.packageName)
+    return remember(launcher, context, settingsId) {
+        launch@{ componentId ->
+            if (componentId == settingsId) {
+                latestOnOpenSettings()
+                return@launch
+            }
             when (launcher.launch(componentId)) {
                 LaunchResult.Success -> Unit
 

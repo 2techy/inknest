@@ -25,6 +25,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import dev.twotechy.inknest.InkNestApplication
 import dev.twotechy.inknest.MainActivity
 import dev.twotechy.inknest.R
+import dev.twotechy.inknest.data.source.apps.impl.AndroidInstalledAppsDataSource
 import dev.twotechy.inknest.model.AppInfo
 import dev.twotechy.inknest.platform.apps.AppLauncher
 import dev.twotechy.inknest.platform.icons.AppIconLoader
@@ -238,6 +239,34 @@ class AppsScreenTest {
         awaitText(info, true)
     }
 
+    @Test fun inkNestSettingsAppearsOnceAndOpensInAppSettings() {
+        val shortcut = runBlocking {
+            AndroidInstalledAppsDataSource(context).loadInstalledApps()
+                .single { it.packageName == context.packageName }
+        }
+        val label = activity.getString(R.string.inknest_settings_shortcut)
+        assertEquals(label, shortcut.label)
+        val viewModel = AppsViewModel(VisibilityTestAppsRepository(shortcut), SavedStateHandle())
+        var openedSettings = false
+        show(360f, 1f) {
+            AppsRoute(
+                viewModel,
+                AppLauncher(context),
+                AppIconLoader({ null }),
+                PaddingValues(),
+                navigation = AppsNavigation(
+                    openSettings = { openedSettings = true },
+                    openHiddenApps = {},
+                    changeIcon = {},
+                ),
+            )
+        }
+        awaitText(label, true)
+        touchApp(label)
+        instrumentation.waitForIdleSync()
+        assertTrue(openedSettings)
+    }
+
     @Test fun hidingCanBeCancelledAndRetriedWhenAllAppsAreHidden() {
         val app = AppInfo("test.reader/Main", "Reader app")
         val viewModel = AppsViewModel(VisibilityTestAppsRepository(app), SavedStateHandle())
@@ -249,7 +278,8 @@ class AppsScreenTest {
                 launcher,
                 icons,
                 PaddingValues(),
-                navigation = AppsNavigation(openHiddenApps = {}, changeIcon = {}),
+                navigation = AppsNavigation(openSettings = {
+                }, openHiddenApps = {}, changeIcon = {}),
             )
         }
         val hide = context.getString(R.string.hide_app)
@@ -292,6 +322,7 @@ class AppsScreenTest {
                 icons,
                 PaddingValues(),
                 navigation = AppsNavigation(
+                    openSettings = {},
                     openHiddenApps = { openedHiddenApps = true },
                     changeIcon = {},
                 ),

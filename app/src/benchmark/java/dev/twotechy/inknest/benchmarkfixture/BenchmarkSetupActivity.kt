@@ -98,9 +98,10 @@ class BenchmarkSetupActivity : ComponentActivity() {
         config.activateTree(before, candidate)
         config.setSourcePackage("org.koreader.launcher")
         preferences.completeOnboarding()
-        AndroidInstalledAppsDataSource(applicationContext).loadInstalledApps().take(4).forEach {
-            preferences.pin(it.componentId)
-        }
+        AndroidInstalledAppsDataSource(applicationContext).loadInstalledApps()
+            .filterNot { it.packageName == packageName }
+            .take(4)
+            .forEach { preferences.pin(it.componentId) }
         ready()
     }
 

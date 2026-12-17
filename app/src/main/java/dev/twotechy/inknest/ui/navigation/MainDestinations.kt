@@ -71,6 +71,7 @@ internal fun AppsDestination(
         appIconLoader = container.appIconLoader,
         contentPadding = padding,
         navigation = AppsNavigation(
+            openSettings = { navigation.select(TopLevelDestination.Settings) },
             openHiddenApps = navigation::openHiddenAppsSettings,
             changeIcon = navigation::changeAppIcon,
         ),
