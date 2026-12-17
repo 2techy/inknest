@@ -90,6 +90,8 @@ class AppNavigationViewModelTest {
             SettingsPage.valueOf(restored.settingsPage.value),
             { restored.openSettingsPage(it.name) },
             restored::leaveSettings,
+            restored::openAppAppearance,
+            restored::openIconPackSettings,
             SettingsPage.valueOf(restored.settingsEntryPage.value),
         ).back()
 
@@ -101,6 +103,56 @@ class AppNavigationViewModelTest {
         backFromHiddenApps()
         assertEquals(TopLevelDestination.Settings.name, restored.selected.value)
         assertEquals(SettingsPage.Overview.name, restored.settingsPage.value)
+    }
+
+    @Test fun appearanceAndCustomizeAreIndependentDestinations() {
+        val saved = SavedStateHandle()
+        val navigation = AppNavigationViewModel(saved)
+        navigation.select(TopLevelDestination.Settings)
+        navigation.openAppAppearance()
+        navigation.openIconPackSettings()
+        val restored = AppNavigationViewModel(
+            SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) }),
+        )
+        assertEquals(listOf(DetailDestination.AppAppearance), restored.detailStack.value)
+        restored.goHome()
+        assertEquals(emptyList<DetailDestination>(), restored.detailStack.value)
+    }
+
+    @Test fun iconPackSettingsRestoresAndBackReturnsToAppearance() {
+        val saved = SavedStateHandle()
+        val navigation = AppNavigationViewModel(saved)
+        navigation.select(TopLevelDestination.Settings)
+        navigation.openSettingsPage(SettingsPage.Appearance.name)
+        navigation.openIconPackSettings()
+
+        val restored = AppNavigationViewModel(
+            SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) }),
+        )
+        assertEquals(listOf(DetailDestination.IconPack(null)), restored.detailStack.value)
+        restored.backFromDetail()
+        assertEquals(emptyList<DetailDestination>(), restored.detailStack.value)
+        assertEquals(SettingsPage.Appearance.name, restored.settingsPage.value)
+        assertEquals(TopLevelDestination.Settings.name, restored.selected.value)
+    }
+
+    @Test fun appIconPickerRestoresTargetAndHomeClearsDetail() {
+        val saved = SavedStateHandle()
+        val navigation = AppNavigationViewModel(saved)
+        val component = "test.reader/test.reader.MainActivity"
+        navigation.select(TopLevelDestination.Apps)
+        navigation.changeAppIcon(component)
+
+        val restored = AppNavigationViewModel(
+            SavedStateHandle(saved.keys().associateWith { saved.get<Any?>(it) }),
+        )
+        assertEquals(listOf(DetailDestination.IconPack(component)), restored.detailStack.value)
+        restored.backFromDetail()
+        assertEquals(TopLevelDestination.Apps.name, restored.selected.value)
+        restored.changeAppIcon(component)
+        restored.handleHomeIntent(fromHomeKey = true) { true }
+        assertEquals(emptyList<DetailDestination>(), restored.detailStack.value)
+        assertEquals(TopLevelDestination.Home.name, restored.selected.value)
     }
 
     private fun restoredApps() = AppNavigationViewModel(

@@ -5,4 +5,5 @@ internal data class HomeNavigation(
     val stats: () -> Unit,
     val settings: () -> Unit,
     val searchLibrary: () -> Unit = {},
+    val changeIcon: (String) -> Unit,
 )

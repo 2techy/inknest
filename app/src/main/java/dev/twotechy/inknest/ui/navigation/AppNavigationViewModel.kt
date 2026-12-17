@@ -49,6 +49,28 @@ internal class AppNavigationViewModel(private val savedState: SavedStateHandle) 
         if (canOpen) setDetails(stack + DetailDestination.Book(id))
     }
 
+    fun openAppAppearance() {
+        if (selected.value != TopLevelDestination.Settings.name) return
+        if (onboardingVisible.value || details.value.isNotEmpty()) return
+        setDetails(listOf(DetailDestination.AppAppearance))
+    }
+
+    fun openIconPackSettings() {
+        if (selected.value == TopLevelDestination.Settings.name) openIconPack(null)
+    }
+
+    fun changeAppIcon(componentId: String) {
+        val tab = selected.value
+        if (tab == TopLevelDestination.Home.name || tab == TopLevelDestination.Apps.name) {
+            openIconPack(componentId)
+        }
+    }
+
+    private fun openIconPack(componentId: String?) {
+        if (onboardingVisible.value || details.value.isNotEmpty()) return
+        setDetails(listOf(DetailDestination.IconPack(componentId)))
+    }
+
     fun backFromDetail() {
         setDetails(details.value.dropLast(1))
     }

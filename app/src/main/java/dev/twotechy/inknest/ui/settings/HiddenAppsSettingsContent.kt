@@ -1,6 +1,5 @@
 package dev.twotechy.inknest.ui.settings
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,7 +42,6 @@ import dev.twotechy.inknest.ui.components.AppIcon
 import dev.twotechy.inknest.ui.theme.InkAppGridTokens
 import dev.twotechy.inknest.ui.theme.InkBorder
 import dev.twotechy.inknest.ui.theme.InkHeaderTokens
-import dev.twotechy.inknest.ui.theme.InkRadius
 import dev.twotechy.inknest.ui.theme.InkSpacing
 
 @Composable
@@ -154,7 +151,7 @@ private fun AvailableAppRow(
             app.label,
             app.iconVersion,
             iconLoader,
-            Modifier.size(InkAppGridTokens.listIconSize).clearAndSetSemantics {},
+            Modifier.size(InkAppGridTokens.listIconFrame).clearAndSetSemantics {},
         )
         Text(app.label, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
         Text(
@@ -186,14 +183,10 @@ private fun HiddenAppTile(
         verticalArrangement = Arrangement.spacedBy(InkAppGridTokens.iconLabelGap),
     ) {
         Box(
-            Modifier.size(InkAppGridTokens.iconFrame).border(
-                InkBorder.default,
-                MaterialTheme.colorScheme.outlineVariant,
-                RoundedCornerShape(InkRadius.medium),
-            ).clearAndSetSemantics {},
+            Modifier.size(InkAppGridTokens.iconFrame).clearAndSetSemantics {},
             contentAlignment = Alignment.Center,
         ) {
-            val icon = Modifier.size(InkAppGridTokens.iconSize)
+            val icon = Modifier.size(InkAppGridTokens.iconFrame)
             val entry = app.launcherEntry
             if (entry == null) {
                 Icon(painterResource(R.drawable.ic_nav_apps_outline), null, icon)

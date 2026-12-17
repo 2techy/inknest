@@ -6,10 +6,12 @@ import dev.twotechy.inknest.data.local.preferences.DataStoreAppUpdateStore
 import dev.twotechy.inknest.data.local.preferences.userPreferencesDataStore
 import dev.twotechy.inknest.data.repository.acknowledgements.impl.AssetAcknowledgementsRepository
 import dev.twotechy.inknest.data.repository.apps.impl.AndroidInstalledAppsRepository
+import dev.twotechy.inknest.data.repository.icons.impl.AndroidIconPackRepository
 import dev.twotechy.inknest.data.repository.preferences.impl.DataStoreUserPreferencesRepository
 import dev.twotechy.inknest.data.repository.reading.ForegroundRefreshCoordinator
 import dev.twotechy.inknest.data.repository.updates.AppUpdateRepository
 import dev.twotechy.inknest.data.source.apps.impl.AndroidInstalledAppsDataSource
+import dev.twotechy.inknest.data.source.icons.AndroidIconPackDataSource
 import dev.twotechy.inknest.data.source.updates.impl.GitHubReleaseDataSource
 import dev.twotechy.inknest.data.source.updates.impl.HttpsUpdateTransport
 import dev.twotechy.inknest.platform.apps.AppLauncher
@@ -25,6 +27,7 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.map
 
 // Created once by InkNestApplication; both build types use the same runtime data sources.
 internal fun createRuntimeContainer(context: Context): AppContainer {
@@ -52,8 +55,15 @@ internal fun createRuntimeContainer(context: Context): AppContainer {
         BuildConfig.VERSION_NAME,
         automaticAllowed = BuildConfig.BUILD_TYPE == "release",
     )
-    val icons = AppIconLoader(AndroidAppIconDecoder(appContext))
-    PackageChangeReceiver(apps, scope, icons::clear).register(appContext)
+    val packs = createIconPacks(appContext, apps, scope)
+    val decoder = AndroidAppIconDecoder(appContext)
+    val icons = AppIconLoader(decoder, theme = packs.theme)
+    val previews = previewLoader(decoder, packs)
+    PackageChangeReceiver(apps, scope) {
+        icons.clear()
+        previews.clear()
+        packs.refresh()
+    }.register(appContext)
     return AppContainer(
         appUpdateRepository = updates,
         appUpdateInstaller = AppUpdateInstaller(appContext),
@@ -75,6 +85,8 @@ internal fun createRuntimeContainer(context: Context): AppContainer {
         userPreferencesRepository = preferences,
         appLauncher = AppLauncher(appContext),
         appIconLoader = icons,
+        iconPacks = packs,
+        previewIcons = previews,
         bookCoverLoader = readerData.coverLoader,
         launcherModeController = LauncherModeController(appContext),
         sourceSettingsRepository = readerData.settings,
@@ -83,3 +95,22 @@ internal fun createRuntimeContainer(context: Context): AppContainer {
         acknowledgementsRepository = AssetAcknowledgementsRepository(appContext.assets),
     )
 }
+
+private fun createIconPacks(
+    appContext: Context,
+    apps: AndroidInstalledAppsRepository,
+    scope: CoroutineScope,
+) = AndroidIconPackRepository(
+    appContext.userPreferencesDataStore,
+    AndroidIconPackDataSource(appContext),
+    scope,
+    apps.installedApps.map { list -> list.mapTo(mutableSetOf()) { it.packageName } },
+)
+
+private fun previewLoader(decoder: AndroidAppIconDecoder, packs: AndroidIconPackRepository) =
+    AppIconLoader(
+        decoder,
+        Dispatchers.IO.limitedParallelism(2),
+        packs.theme,
+        byteLimit = 4 * 1024 * 1024,
+    )

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="icon_pack_choose">Chọn gói biểu tượng</string>
+    <string name="icon_pack_system">Mặc định hệ thống</string>
+    <string name="icon_pack_unavailable">Không tìm thấy gói biểu tượng</string>
+    <string name="icon_pack_search_apps">Tìm ứng dụng</string>
+    <string name="icon_pack_no_app_results">Không tìm thấy ứng dụng phù hợp với từ khóa.</string>
+    <string name="icon_pack_no_apps">Không có ứng dụng để tùy chỉnh.</string>
+    <string name="icon_pack_reset_all">Đặt lại biểu tượng tùy chỉnh</string>
+    <string name="icon_pack_reset_all_message">Khôi phục biểu tượng tự động cho gói này? Các biểu tượng bạn chọn thủ công sẽ bị xóa.</string>
+    <string name="icon_pack_reset">Đặt lại</string>
+    <string name="icon_pack_apply">Áp dụng</string>
+    <string name="icon_pack_search">Tìm biểu tượng</string>
+    <string name="icon_pack_suggested">Gợi ý</string>
+    <string name="icon_pack_all_icons">Tất cả biểu tượng</string>
+    <string name="icon_pack_none_installed">Cài đặt gói biểu tượng tương thích để chọn biểu tượng từ gói đó.</string>
+    <string name="icon_pack_no_search_results">Không tìm thấy biểu tượng phù hợp với từ khóa.</string>
+    <string name="icon_pack_no_selectable_icons">Gói này không có biểu tượng để chọn.</string>
+    <string name="icon_pack_missing_empty">Mọi ứng dụng đều có biểu tượng phù hợp hoặc biểu tượng tùy chỉnh.</string>
+    <string name="icon_pack_custom_empty">Bạn chưa chọn biểu tượng tùy chỉnh cho gói này.</string>
+    <string name="icon_pack_loading">Đang tải biểu tượng…</string>
+    <string name="icon_pack_read_error">Không thể tải dữ liệu gói biểu tượng.</string>
+    <string name="icon_shape">Hình dạng biểu tượng</string>
+    <string name="icon_shape_circle">Tròn</string>
+    <string name="icon_shape_rounded">Vuông bo góc</string>
+    <string name="icon_shape_square">Vuông</string>
+    <string name="icon_filter_all">Tất cả</string>
+    <string name="icon_filter_missing">Còn thiếu</string>
+    <string name="icon_filter_custom">Tùy chỉnh</string>
+    <string name="icon_original">Biểu tượng gốc</string>
+    <string name="icon_custom_source">Tùy chỉnh · %1$s</string>
+    <string name="icon_filter_count">%1$s (%2$d)</string>
+</resources>

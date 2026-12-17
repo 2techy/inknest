@@ -8,4 +8,5 @@ internal data class AppItemActions(
     val togglePin: (String, Boolean) -> Unit,
     val movePin: (String, Int) -> Unit,
     val hide: HideAppActions,
+    val changeIcon: (String) -> Unit,
 )

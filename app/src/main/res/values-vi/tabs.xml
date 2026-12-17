@@ -1,0 +1,9 @@
+<resources>
+    <string name="apps_heading">Ứng dụng</string>
+    <string name="appearance_reset_tab">Đặt lại thẻ này</string>
+    <string name="custom_spacing">Tuỳ chỉnh</string>
+    <string name="grid_count">%1$d cột</string>
+    <string name="custom_total">%1$d tuỳ chỉnh</string>
+    <string name="missing_total">%1$d còn thiếu</string>
+    <string name="appearance_reset_all">Đặt lại tất cả thẻ</string>
+</resources>

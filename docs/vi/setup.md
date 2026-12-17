@@ -38,6 +38,24 @@ Thư viện gộp các thư mục sách; menu thư mục lọc một nguồn g�
 - Mục **Truy cập nhanh** trên Trang chủ hiển thị tối đa bốn ứng dụng đã ghim trong một hàng. Nút **Xem tất cả** cạnh tiêu đề mở màn Ứng dụng để xem toàn bộ ghim.
 - **Thang xám** dùng điều khiển trung tính và chuyển biểu tượng ứng dụng, bìa sách sang thang xám. **Màu sắc** thêm điểm nhấn xanh mực và giữ màu gốc của biểu tượng và bìa sách. Cả hai dùng chuyển trạng thái tĩnh. Cài mới mặc định dùng Thang xám. Lựa chọn E-Ink và Tiêu chuẩn đã lưu lần lượt chuyển thành Thang xám và Màu sắc. Xem trước hai chế độ khi thiết lập hoặc tại Cài đặt → Giao diện → Chế độ hiển thị. Giao diện cũng có các tùy chọn Trang chủ, gồm thống kê nhanh, nhịp đọc và ghim; ẩn ghim không xóa ghim. Cỡ chữ theo Android; firmware quản lý làm mới màn hình.
 
+## Biểu tượng ứng dụng
+
+Mở Cài đặt → Giao diện → **Biểu tượng và bố cục** để xem trước thay đổi với các ứng dụng đã cài.
+
+- **Biểu tượng** cho phép chọn gói đã cài hoặc **Mặc định hệ thống**, kiểu, hình dạng và kích thước. Hình dạng đã chọn áp dụng cho biểu tượng hệ thống, biểu tượng trong gói và biểu tượng tùy chỉnh. Kiểu **Gốc** đặt ảnh trong suốt trên nền tương phản. Kiểu **Viền** dùng đường viền thay cho nền. Chọn **Mặc định hệ thống** để giữ hình dạng gốc.
+- **Bố cục** điều chỉnh số cột và khoảng cách. Khi không đủ chỗ, InkNest tạm thời hiển thị ít cột hơn.
+- **Nhãn** cho phép ẩn hoặc hiện tên ứng dụng, chọn cỡ chữ, số dòng và độ đậm. Chế độ danh sách luôn hiện tên ứng dụng.
+
+Nhấn **Đặt lại** trên thanh tiêu đề rồi chọn **Đặt lại thẻ này** hoặc **Đặt lại tất cả thẻ**. Cả hai đều giữ các biểu tượng đã chọn thủ công. **Áp dụng** lưu cấu hình đang xem trước. **Hủy** bỏ thay đổi.
+
+Để đổi biểu tượng cho một ứng dụng, mở Cài đặt → Giao diện → **Tùy chỉnh biểu tượng**. Tìm theo tên ứng dụng hoặc tên gói trong **Tất cả**. Khi đang dùng một gói biểu tượng, chọn **Còn thiếu** để tìm các ứng dụng đang hiển thị mà chưa có biểu tượng phù hợp hoặc tùy chỉnh. Bạn cũng có thể nhấn giữ ứng dụng trong màn Ứng dụng rồi chọn **Đổi biểu tượng**, hoặc nhấn giữ ứng dụng đã ghim trên Trang chủ. Chọn biểu tượng từ bất kỳ gói nào đã cài rồi chạm **Áp dụng**.
+
+Gói lớn được tải theo từng đợt. Bạn có thể áp dụng ngay biểu tượng đã hiển thị. Kết quả tìm kiếm được bổ sung khi có thêm biểu tượng. InkNest lưu tạm danh sách tên đã kiểm tra trên máy và tạo lại danh sách khi gói thay đổi.
+
+**Tùy chỉnh** liệt kê các lựa chọn thủ công hợp lệ cho những ứng dụng đang hiển thị. **Đặt lại** trong trình chọn khôi phục lựa chọn tự động cho một ứng dụng. **Đặt lại biểu tượng tùy chỉnh** xóa mọi lựa chọn thủ công của gói đang dùng sau khi bạn xác nhận. Khi đổi gói và đã có biểu tượng tùy chỉnh, **Bù biểu tượng còn thiếu** (mặc định) chỉ dùng lại lựa chọn trước cho ứng dụng chưa khớp. **Giữ mọi biểu tượng tùy chỉnh** ưu tiên lựa chọn trước. **Chỉ dùng gói mới** bỏ qua lựa chọn trước. Mỗi gói vẫn giữ tùy chỉnh riêng. **Hủy** quay lại danh sách gói. **Tiếp tục** để xem trước và **Áp dụng** để lưu. InkNest ưu tiên biểu tượng đã chọn thủ công, sau đó đến biểu tượng khớp tự động và cuối cùng là biểu tượng gốc. Khi gỡ một gói, các lựa chọn đã lưu vẫn được giữ lại.
+
+InkNest hỗ trợ ngoại tuyến các biểu tượng tĩnh từ gói tương thích định dạng ADW/Nova. Nếu gói thiếu danh sách cho trình chọn, chỉ các tên trong dữ liệu ánh xạ mới có sẵn.
+
 ## Cập nhật ứng dụng
 
 Mở Cài đặt → Giới thiệu → Cập nhật ứng dụng. Nếu chưa lưu kết quả thành công, trang sẽ kiểm tra; nếu có thì giữ kết quả đó. Bản release chính thức có thể tự kiểm tra tối đa mỗi 24 giờ khi InkNest mở; có thể tắt. Kiểm tra/tải cần mạng; đọc và trình khởi chạy vẫn dùng ngoại tuyến.

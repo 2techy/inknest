@@ -9,6 +9,7 @@ import dev.twotechy.inknest.model.AppUpdateState
 import dev.twotechy.inknest.model.ThirdPartyLicense
 
 internal data class SettingsUiState(
+    val appearanceSummary: AppearanceSummary? = null,
     val preferences: AppPreferences? = null,
     val language: AppLanguage = AppLanguage.System,
     val pendingFolder: SourceFolder? = null,

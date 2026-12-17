@@ -38,6 +38,24 @@ Library combines Books folders; its folder menu filters one root. Refresh scans 
 - Home’s **Quick access** shows up to four pinned apps in one row. **See all** next to its title opens Apps, where all pins are listed.
 - **Grayscale** uses neutral controls and desaturates app icons and book covers. **Color** adds ink-blue accents and keeps original icon and cover colors. Both use static transitions. New installs default to Grayscale. Saved E-Ink and Standard choices carry over as Grayscale and Color, respectively. Preview both modes in setup or Settings → Appearance → Display mode. Appearance also controls Home sections, including mini stats, reading rhythm and pins; hiding pins does not delete them. Font size follows Android; panel refresh remains controlled by firmware.
 
+## App icons
+
+Open Settings → Appearance → **Icons & layout** to preview changes using installed apps.
+
+- **Icons** selects an installed pack or **System default**, the icon style, shape and size. An explicit shape applies to system, pack and custom icons. **Original** fits transparent artwork on a contrasting background. **Outline** uses a shaped border instead. Choose **System default** to keep the source shape.
+- **Layout** controls columns and spacing. If the selected count does not fit, InkNest temporarily shows fewer columns.
+- **Labels** controls visibility, size, line count and font weight. List view always shows app names.
+
+Use **Reset** in the header and choose **Reset this tab** or **Reset all tabs**. Both keep manual icon choices. **Apply** saves the preview. **Cancel** discards it.
+
+To change one app, open Settings → Appearance → **Customize icons**. Search **All** by app or package name, or use **Missing** with an active pack to find visible apps without matching or custom icons. You can also touch and hold an app in Apps and choose **Change icon**, or touch and hold a pinned app on Home. Choose an icon from any installed pack and tap **Apply**.
+
+Large packs load in batches. You can apply a visible icon while other names load. Search results expand as more icons become available. InkNest caches validated names locally and rebuilds the list when a pack changes.
+
+**Custom** lists valid manual choices for visible apps. **Reset** in the picker restores automatic selection for one app. **Reset custom icons** clears all choices for the active pack after confirmation. When switching packs with custom icons, **Fill missing icons** (default) reuses previous choices only for unmatched apps. **Keep all custom icons** gives previous choices priority. **Use icon pack only** skips previous choices. Each pack retains its own assignments. **Cancel** returns to the pack list. **Continue** previews the change and **Apply** saves it. InkNest tries the manual icon, the automatic match, then the original app icon. Removing a pack leaves its saved choices intact.
+
+InkNest supports static icons from compatible ADW/Nova-style packs offline. Without a picker list, only names from the pack’s mappings are available.
+
 ## App updates
 
 Open Settings → About → App updates. Without a saved successful result, opening the page checks for updates; otherwise it retains that result. Official release builds can check automatically at most every 24 hours while InkNest is open; this is optional. Checking/downloading needs internet; reading and launcher features work offline.

@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.twotechy.inknest.R
 import dev.twotechy.inknest.platform.icons.AppIconLoader
+import dev.twotechy.inknest.ui.components.LocalAppAppearance
 import dev.twotechy.inknest.ui.components.SectionHeading
 import dev.twotechy.inknest.ui.theme.InkAppGridTokens
 import dev.twotechy.inknest.ui.theme.InkBorder
@@ -71,13 +72,14 @@ private fun appSections(
 
 @Composable
 private fun AppsGrid(sections: List<AppSection>, appItem: @Composable (AppItemUiModel) -> Unit) {
+    val layout = LocalAppAppearance.current
     val fontScale = LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxSize()) {
         LazyVerticalGrid(
-            columns = GridCells.Fixed(InkAppGridTokens.columnsFor(maxWidth, fontScale)),
+            columns = GridCells.Fixed(InkAppGridTokens.columnsFor(maxWidth, fontScale, layout)),
             modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.spacedBy(InkAppGridTokens.horizontalGap),
-            verticalArrangement = Arrangement.spacedBy(InkAppGridTokens.verticalGap),
+            horizontalArrangement = Arrangement.spacedBy(layout.horizontalGap.dp),
+            verticalArrangement = Arrangement.spacedBy(layout.verticalGap.dp),
         ) {
             sections.forEachIndexed { index, section ->
                 section.title?.let { title ->

@@ -5,6 +5,8 @@ import dev.twotechy.inknest.model.DisplayMode
 
 internal data class SettingsActions(
     val openPage: (SettingsPage) -> Unit,
+    val openAppAppearance: () -> Unit,
+    val openIconPack: () -> Unit,
     val back: () -> Unit,
     val displayMode: (DisplayMode) -> Unit,
     val language: () -> Unit,

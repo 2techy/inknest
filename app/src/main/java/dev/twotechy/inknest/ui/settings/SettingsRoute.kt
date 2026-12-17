@@ -45,6 +45,8 @@ internal fun SettingsRoute(
     BackHandler(onBack = back)
     val actions = SettingsActions(
         openPage = openPage,
+        openAppAppearance = navigation.openAppAppearance,
+        openIconPack = navigation.openIconPack,
         back = back,
         displayMode = viewModel::setDisplayMode,
         language = language.open,
@@ -91,6 +93,10 @@ internal fun SettingsRoute(
 @Composable
 private fun SettingsViewModel.collectPageState(page: SettingsPage): SettingsUiState {
     val state by uiState.collectAsStateWithLifecycle()
+    if (page == SettingsPage.Appearance) {
+        val summary by appearanceSummary.collectAsStateWithLifecycle()
+        return state.copy(appearanceSummary = summary)
+    }
     if (page != SettingsPage.HiddenApps) return state
     val hidden by hiddenApps.state.collectAsStateWithLifecycle()
     return state.copy(hiddenApps = hidden)

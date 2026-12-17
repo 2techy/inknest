@@ -13,8 +13,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.rememberViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.twotechy.inknest.di.AppContainer
+import dev.twotechy.inknest.ui.appearance.AppAppearanceRoute
 import dev.twotechy.inknest.ui.components.ReadingOpenEffect
 import dev.twotechy.inknest.ui.components.ReadingOpenErrorActions
+import dev.twotechy.inknest.ui.icons.IconPackRoute
 import dev.twotechy.inknest.ui.library.LibraryViewModel
 import dev.twotechy.inknest.ui.library.details.BookDetailsActions
 import dev.twotechy.inknest.ui.library.details.BookDetailsScreen
@@ -41,6 +43,12 @@ internal fun DetailDestinations(
             LaunchedEffect(details, entry.id) { details.select(entry.id) }
             BookDetailsDestination(details, container, navigation, padding)
         }
+
+        DetailDestination.AppAppearance ->
+            AppAppearanceRoute(container, navigation::backFromDetail, padding)
+
+        is DetailDestination.IconPack ->
+            IconPackRoute(container, entry.componentId, navigation::backFromDetail, padding)
 
         is DetailDestination.StatsDay -> dayState.SaveableStateProvider(entry.date.toEpochDay()) {
             val stats: StatsViewModel = viewModel(factory = container.statsViewModelFactory)

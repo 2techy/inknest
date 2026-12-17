@@ -16,8 +16,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.twotechy.inknest.di.AppContainer
+import dev.twotechy.inknest.model.AppAppearance
 import dev.twotechy.inknest.model.AppPreferences
 import dev.twotechy.inknest.ui.components.AppScaffold
+import dev.twotechy.inknest.ui.components.LocalAppAppearance
 import dev.twotechy.inknest.ui.components.LocalBookCoverLoader
 import dev.twotechy.inknest.ui.components.LocalContentGestureSession
 import dev.twotechy.inknest.ui.components.rememberDefaultLauncher
@@ -66,7 +68,9 @@ internal fun InkNestApp(container: AppContainer, navigation: AppNavigationViewMo
         }
     }
     OnboardingNavigationEffects(onboarding, navigation)
+    val appearance = container.iconPacks?.theme?.collectAsStateWithLifecycle()?.value?.appearance
     CompositionLocalProvider(
+        LocalAppAppearance provides (appearance ?: AppAppearance()),
         LocalContentGestureSession provides navigation.gestureSession,
         LocalBookCoverLoader provides container.bookCoverLoader,
     ) {
@@ -175,6 +179,8 @@ private fun settingsNavigation(navigation: AppNavigationViewModel): SettingsNavi
         page = SettingsPage.entries.find { it.name == pageName } ?: SettingsPage.Overview,
         openPage = { navigation.openSettingsPage(it.name) },
         exit = navigation::leaveSettings,
+        openAppAppearance = navigation::openAppAppearance,
+        openIconPack = navigation::openIconPackSettings,
         entryPage = SettingsPage.entries.find { it.name == entryName } ?: SettingsPage.Overview,
     )
 }

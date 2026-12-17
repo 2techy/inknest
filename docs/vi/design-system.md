@@ -34,7 +34,7 @@ Chuyển trạng thái, menu và dialog giữ tĩnh: không animation trang trí
 
 | Cache ảnh | Contract |
 | --- | --- |
-| Icon ứng dụng | RAM cache chung, 100 icon ở 128px; khóa gồm component/version và locale/density. Cache miss tải trên IO, dự phòng bằng chữ cái đầu. |
+| Icon ứng dụng | Trình khởi chạy lưu tối đa 100 biểu tượng ở 128px. Trình chọn dùng cache ảnh thu nhỏ riêng 4 MiB. Khóa gồm component/phiên bản, locale/mật độ điểm ảnh, hình dạng và kiểu viền, tùy chọn cân bằng cỡ và biểu tượng từ gói nếu có. Biểu tượng tải trên IO. Nếu các biểu tượng trong gói và biểu tượng gốc đều không tải được, dùng chữ cái đầu. |
 | Bìa đã giải mã | LRU chung giới hạn một phần tám heap app; khóa gồm URI bất biến, chế độ hiển thị và nhóm kích thước 64px, tối đa 480px. Tham chiếu UI/buffer tạm ngoài ngân sách. Tối đa hai khóa khác nhau giải mã đồng thời; yêu cầu trùng chia sẻ tác vụ độc lập với hủy caller. Thang xám ưu tiên RGB565, Màu sắc dùng ARGB8888; ảnh trong suốt có thể cần ARGB8888. Bộ lọc thang xám áp dụng khi hiển thị. |
 
 Trang chủ/Thư viện dùng chung bìa mặc định tĩnh và giải mã IO. Xóa cache/ngắt kết nối vô hiệu bìa đã giải mã, chặn tác vụ cũ nạp lại. Không lưu bitmap trong ViewModel hoặc saved state. Ảnh thu nhỏ trên đĩa theo [contract cache đọc](reading-cache.md).

@@ -1,0 +1,9 @@
+<resources>
+    <string name="apps_heading">Apps</string>
+    <string name="appearance_reset_tab">Reset this tab</string>
+    <string name="custom_spacing">Custom</string>
+    <string name="grid_count">Columns %1$d</string>
+    <string name="custom_total">Custom %1$d</string>
+    <string name="missing_total">Missing %1$d</string>
+    <string name="appearance_reset_all">Reset all tabs</string>
+</resources>

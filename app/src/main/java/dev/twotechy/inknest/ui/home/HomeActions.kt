@@ -8,4 +8,5 @@ internal data class HomeActions(
     val openApps: () -> Unit,
     val settings: () -> Unit,
     val searchLibrary: () -> Unit = {},
+    val changeIcon: ((String) -> Unit)? = null,
 )

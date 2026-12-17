@@ -4,6 +4,8 @@ internal data class SettingsNavigation(
     val page: SettingsPage,
     val openPage: (SettingsPage) -> Unit,
     val exit: () -> Unit,
+    val openAppAppearance: () -> Unit,
+    val openIconPack: () -> Unit,
     val entryPage: SettingsPage = SettingsPage.Overview,
 ) {
     fun back() {

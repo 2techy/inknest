@@ -14,12 +14,24 @@ internal sealed interface DetailDestination {
         override val savedParts = listOf("day", date.toString(), "")
     }
 
+    data object AppAppearance : DetailDestination {
+        override val savedParts = listOf("appearance", "", "")
+    }
+
+    data class IconPack(val componentId: String?) : DetailDestination {
+        override val savedParts = listOf("icons", componentId.orEmpty(), "")
+    }
+
     companion object {
         fun restore(parts: List<String>): DetailDestination? = when (parts.firstOrNull()) {
             "book" -> if (parts.size == 3) Book(ReadingItemId(parts[1], parts[2])) else null
 
             "day" -> parts.getOrNull(1)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                 ?.let(::StatsDay)
+
+            "appearance" -> AppAppearance
+
+            "icons" -> parts.getOrNull(1)?.let { IconPack(it.ifEmpty { null }) }
 
             else -> null
         }
