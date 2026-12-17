@@ -34,6 +34,7 @@
     <string name="all_apps">Tất cả ứng dụng</string>
     <string name="other_apps">Ứng dụng khác</string>
     <string name="app_actions">Thao tác ứng dụng</string>
+    <string name="app_change_icon">Đổi biểu tượng</string>
     <string name="app_info">Thông tin ứng dụng</string>
     <string name="app_info_unavailable">Không mở được Thông tin ứng dụng</string>
     <string name="clear_search_query">Xóa nội dung tìm kiếm</string>
@@ -47,8 +48,12 @@
     <string name="home_role_not_set">Chưa đặt trình khởi chạy mặc định</string>
     <string name="settings_unavailable">Không thể mở cài đặt hệ thống.</string>
     <string name="settings_title">Cài đặt</string>
+    <string name="app_appearance_settings_title">Biểu tượng và bố cục</string>
+    <string name="app_appearance_settings_summary">Đặt kiểu biểu tượng, kích thước và lưới</string>
+    <string name="icon_pack_settings_title">Tùy chỉnh biểu tượng</string>
+    <string name="icon_pack_settings_summary">Chọn hoặc đặt lại biểu tượng cho từng ứng dụng</string>
     <string name="appearance_title">Giao diện</string>
-    <string name="appearance_summary">Ngôn ngữ, chế độ hiển thị và mục trên Trang chủ</string>
+    <string name="appearance_summary">Ngôn ngữ, chế độ hiển thị, biểu tượng và Trang chủ</string>
     <string name="launcher_title">Trình khởi chạy</string>
     <string name="launcher_summary">Chọn ứng dụng Trang chủ mặc định</string>
     <string name="about_title">Giới thiệu</string>

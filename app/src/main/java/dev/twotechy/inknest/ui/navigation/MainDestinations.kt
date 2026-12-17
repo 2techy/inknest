@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.twotechy.inknest.di.AppContainer
+import dev.twotechy.inknest.ui.apps.AppsNavigation
 import dev.twotechy.inknest.ui.apps.AppsRoute
 import dev.twotechy.inknest.ui.apps.AppsViewModel
 import dev.twotechy.inknest.ui.home.HomeNavigation
@@ -52,6 +53,7 @@ internal fun HomeDestination(
             apps = { navigation.select(TopLevelDestination.Apps) },
             stats = { navigation.select(TopLevelDestination.Stats) },
             settings = { navigation.select(TopLevelDestination.Settings) },
+            changeIcon = navigation::changeAppIcon,
         ),
     )
 }
@@ -68,7 +70,10 @@ internal fun AppsDestination(
         appLauncher = container.appLauncher,
         appIconLoader = container.appIconLoader,
         contentPadding = padding,
-        onOpenHiddenApps = navigation::openHiddenAppsSettings,
+        navigation = AppsNavigation(
+            openHiddenApps = navigation::openHiddenAppsSettings,
+            changeIcon = navigation::changeAppIcon,
+        ),
     )
 }
 

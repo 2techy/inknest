@@ -20,7 +20,7 @@ internal fun AppsRoute(
     appLauncher: AppLauncher,
     appIconLoader: AppIconLoader,
     contentPadding: PaddingValues,
-    onOpenHiddenApps: () -> Unit,
+    navigation: AppsNavigation,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -37,7 +37,7 @@ internal fun AppsRoute(
             onSearchActiveChanged = viewModel::onSearchActiveChanged,
             onToggleViewMode = viewModel::toggleViewMode,
             onSortBy = viewModel::sortBy,
-            onOpenHiddenApps = onOpenHiddenApps,
+            onOpenHiddenApps = navigation.openHiddenApps,
             item = AppItemActions(
                 launch = rememberAppLaunchAction(appLauncher, viewModel::refresh),
                 openInfo = { componentId ->
@@ -57,6 +57,7 @@ internal fun AppsRoute(
                     }
                 },
                 movePin = viewModel::movePin,
+                changeIcon = navigation.changeIcon,
                 hide = hide,
             ),
             onRetry = viewModel::refresh,

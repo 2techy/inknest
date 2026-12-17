@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.twotechy.inknest.R
+import dev.twotechy.inknest.ui.appearance.label
 import dev.twotechy.inknest.ui.theme.InkSettingsTokens
 
 @Composable
@@ -30,6 +31,20 @@ internal fun AppearanceSettingsContent(state: SettingsUiState, actions: Settings
                 stringResource(preferences.displayMode.titleRes()),
                 enabled = !state.saving,
                 onClick = { choosingMode = true },
+            )
+        }
+        SettingsSection(stringResource(R.string.apps_heading)) {
+            SettingsRow(
+                stringResource(R.string.app_appearance_settings_title),
+                state.appearanceSummary?.layoutText()
+                    ?: stringResource(R.string.app_appearance_settings_summary),
+                onClick = actions.openAppAppearance,
+            )
+            SettingsRow(
+                stringResource(R.string.icon_pack_settings_title),
+                state.appearanceSummary?.customText()
+                    ?: stringResource(R.string.icon_pack_settings_summary),
+                onClick = actions.openIconPack,
             )
         }
         SettingsSection(stringResource(R.string.home_options_heading)) {
@@ -67,4 +82,25 @@ internal fun AppearanceSettingsContent(state: SettingsUiState, actions: Settings
             }
         }
     }
+}
+
+@Composable
+private fun AppearanceSummary.layoutText(): String {
+    val pack = theme.active?.label ?: stringResource(
+        if (theme.activeId.isEmpty()) R.string.icon_pack_system else R.string.icon_pack_unavailable,
+    )
+    val layout = theme.appearance
+    val grid = if (layout.columns == 0) {
+        stringResource(R.string.appearance_auto)
+    } else {
+        stringResource(R.string.grid_count, layout.columns)
+    }
+    return listOf(pack, stringResource(layout.style.label()), grid).joinToString(" · ")
+}
+
+@Composable
+private fun AppearanceSummary.customText(): String {
+    val count = stringResource(R.string.custom_total, custom)
+    if (theme.catalog == null) return count
+    return count + " · " + stringResource(R.string.missing_total, missing)
 }

@@ -41,6 +41,11 @@ private val PreviewDestinations = listOf(
     R.drawable.ic_nav_stats_outline,
     R.drawable.ic_nav_apps_outline,
 )
+private val PreviewApps = listOf(
+    R.drawable.ic_clock,
+    R.drawable.ic_book_folders,
+    R.drawable.ic_search,
+)
 
 private val PreviewGrayscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
@@ -93,6 +98,16 @@ internal fun DisplayModePreview(mode: DisplayMode, colors: ColorScheme, selected
             }
         }
         PreviewNavigation(colors)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            PreviewApps.forEach { drawable ->
+                Icon(
+                    painterResource(drawable),
+                    null,
+                    Modifier.size(InkSettingsTokens.previewIconSize),
+                    tint = colors.primary,
+                )
+            }
+        }
     }
 }
 

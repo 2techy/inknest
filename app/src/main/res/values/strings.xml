@@ -34,6 +34,7 @@
     <string name="all_apps">All apps</string>
     <string name="other_apps">Other apps</string>
     <string name="app_actions">App actions</string>
+    <string name="app_change_icon">Change icon</string>
     <string name="app_info">App info</string>
     <string name="app_info_unavailable">Couldn’t open App info</string>
     <string name="clear_search_query">Clear search query</string>
@@ -47,8 +48,12 @@
     <string name="home_role_not_set">Default launcher was not set</string>
     <string name="settings_unavailable">System settings are unavailable.</string>
     <string name="settings_title">Settings</string>
+    <string name="app_appearance_settings_title">Icons &amp; layout</string>
+    <string name="app_appearance_settings_summary">Set icon style, size and grid</string>
+    <string name="icon_pack_settings_title">Customize icons</string>
+    <string name="icon_pack_settings_summary">Choose or reset icons for individual apps</string>
     <string name="appearance_title">Appearance</string>
-    <string name="appearance_summary">Language, display mode and Home sections</string>
+    <string name="appearance_summary">Language, display mode, app icons and Home</string>
     <string name="launcher_title">Launcher</string>
     <string name="launcher_summary">Choose your default Home app</string>
     <string name="about_title">About</string>

@@ -47,6 +47,7 @@ internal fun HomeRoute(
             openApps = navigation.apps,
             settings = navigation.settings,
             searchLibrary = navigation.searchLibrary,
+            changeIcon = navigation.changeIcon,
         ),
         modifier = modifier.padding(contentPadding),
         iconLoader = appIconLoader,

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dev.twotechy.inknest.data.repository.acknowledgements.AcknowledgementsRepository
 import dev.twotechy.inknest.data.repository.apps.InstalledAppsRepository
 import dev.twotechy.inknest.data.repository.apps.impl.UnconnectedInstalledAppsRepository
+import dev.twotechy.inknest.data.repository.icons.IconPackRepository
 import dev.twotechy.inknest.data.repository.preferences.UserPreferencesRepository
 import dev.twotechy.inknest.data.repository.sources.SourceFolder
 import dev.twotechy.inknest.data.repository.sources.SourceSettingsRepository
@@ -39,7 +40,21 @@ internal class SettingsViewModel(
     installedApps: InstalledAppsRepository = UnconnectedInstalledAppsRepository(),
     private val updates: AppUpdateRepository? = null,
     notesParser: ReleaseNotesParser = ReleaseNotesParser(),
+    icons: IconPackRepository? = null,
 ) : ViewModel() {
+    val appearanceSummary = combine(icons?.theme ?: flowOf(null), installedApps.launcherApps) {
+            theme,
+            apps,
+        ->
+        theme?.let {
+            AppearanceSummary(
+                it,
+                apps.visible.count { app -> app.componentId in it.overrides },
+                it.missingApps(apps.visible).size,
+            )
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     val hiddenApps = HiddenAppsSettingsStateHolder(installedApps, viewModelScope)
     private val sourceSetup =
         SourceSetupStateHolder(sources, installedApps, savedState, viewModelScope)

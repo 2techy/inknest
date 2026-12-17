@@ -6,6 +6,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.twotechy.inknest.data.repository.acknowledgements.AcknowledgementsRepository
 import dev.twotechy.inknest.data.repository.apps.InstalledAppsRepository
 import dev.twotechy.inknest.data.repository.books.BookDetailsRepository
+import dev.twotechy.inknest.data.repository.icons.IconPackRepository
 import dev.twotechy.inknest.data.repository.library.LibraryRepository
 import dev.twotechy.inknest.data.repository.preferences.UserPreferencesRepository
 import dev.twotechy.inknest.data.repository.reading.ForegroundRefreshCoordinator
@@ -27,8 +28,10 @@ import dev.twotechy.inknest.platform.language.AppLanguageController
 import dev.twotechy.inknest.platform.reading.ReadingItemDispatcher
 import dev.twotechy.inknest.platform.updates.AppUpdateInstaller
 import dev.twotechy.inknest.ui.AppViewModel
+import dev.twotechy.inknest.ui.appearance.AppAppearanceViewModel
 import dev.twotechy.inknest.ui.apps.AppsViewModel
 import dev.twotechy.inknest.ui.home.HomeViewModel
+import dev.twotechy.inknest.ui.icons.IconPackViewModel
 import dev.twotechy.inknest.ui.library.LibraryViewModel
 import dev.twotechy.inknest.ui.library.details.BookDetailsViewModel
 import dev.twotechy.inknest.ui.onboarding.OnboardingViewModel
@@ -59,7 +62,29 @@ internal class AppContainer(
     val appUpdateRepository: AppUpdateRepository? = null,
     val appUpdateInstaller: AppUpdateInstaller? = null,
     val bookDetailsRepository: BookDetailsRepository,
+    val iconPacks: IconPackRepository? = null,
+    val previewIcons: AppIconLoader = appIconLoader,
 ) {
+    val appearanceFactory = viewModelFactory {
+        initializer {
+            AppAppearanceViewModel(
+                requireNotNull(iconPacks),
+                installedAppsRepository,
+                createSavedStateHandle(),
+            )
+        }
+    }
+
+    fun iconFactory(component: String?) = viewModelFactory {
+        initializer {
+            IconPackViewModel(
+                requireNotNull(iconPacks),
+                installedAppsRepository,
+                component,
+                savedState = createSavedStateHandle(),
+            )
+        }
+    }
     val appLanguageController = AppLanguageController()
 
     val appViewModelFactory = viewModelFactory {
@@ -87,6 +112,7 @@ internal class AppContainer(
                 installedAppsRepository,
                 appUpdateRepository,
                 notesParser = ReleaseNotesParser(),
+                icons = iconPacks,
             )
         }
     }

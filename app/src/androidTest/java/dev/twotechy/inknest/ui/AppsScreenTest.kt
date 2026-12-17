@@ -31,6 +31,7 @@ import dev.twotechy.inknest.platform.icons.AppIconLoader
 import dev.twotechy.inknest.ui.apps.AppItemActions
 import dev.twotechy.inknest.ui.apps.AppItemUiModel
 import dev.twotechy.inknest.ui.apps.AppsActions
+import dev.twotechy.inknest.ui.apps.AppsNavigation
 import dev.twotechy.inknest.ui.apps.AppsRoute
 import dev.twotechy.inknest.ui.apps.AppsScreen
 import dev.twotechy.inknest.ui.apps.AppsSort
@@ -71,6 +72,7 @@ class AppsScreenTest {
         val state = mutableStateOf(AppsUiState(allApps = apps, isLoading = false))
         val launches = mutableListOf<String>()
         val appInfo = mutableListOf<String>()
+        val iconChanges = mutableListOf<String>()
         val pinChanges = mutableListOf<Pair<String, Boolean>>()
         val moves = mutableListOf<Pair<String, Int>>()
         val infoLabel = context.getString(R.string.app_info)
@@ -79,27 +81,17 @@ class AppsScreenTest {
         for (mode in AppsViewMode.entries) {
             state.value =
                 state.value.copy(viewMode = mode, pinnedApps = listOf(alpha), allApps = apps)
-            show(320f, 2f) {
-                AppsScreen(
-                    state = state.value,
-                    actions = AppsActions(
-                        onSearchQueryChanged = { state.value = state.value.copy(searchQuery = it) },
-                        onSearchActiveChanged = {},
-                        onToggleViewMode = {},
-                        onSortBy = {},
-                        onOpenHiddenApps = {},
-                        item = AppItemActions(
-                            launch = { launches.add(it) },
-                            openInfo = { appInfo.add(it) },
-                            togglePin = { id, pinned -> pinChanges.add(id to pinned) },
-                            movePin = { id, offset -> moves.add(id to offset) },
-                            hide = noHideActions,
-                        ),
-                        onRetry = {},
-                        onDismissError = {},
-                    ),
-                )
-            }
+            showApps(
+                state,
+                AppItemActions(
+                    launch = { launches.add(it) },
+                    openInfo = { appInfo.add(it) },
+                    togglePin = { id, pinned -> pinChanges.add(id to pinned) },
+                    movePin = { id, offset -> moves.add(id to offset) },
+                    hide = noHideActions,
+                    changeIcon = { iconChanges.add(it) },
+                ),
+            )
             awaitText(pinnedLabel, true)
             awaitText(otherLabel, true)
             assertEquals(1, nodes().count { it.text?.toString() == alpha.label })
@@ -113,19 +105,43 @@ class AppsScreenTest {
             click(context.getString(R.string.move_later))
             awaitText(infoLabel, false)
             assertEquals(alpha.componentId to 1, moves.last())
-            touchApp(beta.label, hold = true)
-            click(context.getString(R.string.pin_app))
-            awaitText(infoLabel, false)
+            chooseAppAction(beta, R.string.pin_app)
             assertEquals(beta.componentId to false, pinChanges.last())
-            touchApp(beta.label, hold = true)
-            click(infoLabel)
-            awaitText(infoLabel, false)
+            chooseAppAction(beta, R.string.app_info)
             assertEquals(beta.componentId, appInfo.last())
+            chooseAppAction(beta, R.string.app_change_icon)
+            assertEquals(beta.componentId, iconChanges.last())
+            assertEquals(launchCount, launches.size)
             touchApp(alpha.label, hold = true)
             instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
             awaitText(infoLabel, false)
 
             checkAppsSections(state, alpha, beta)
+        }
+    }
+
+    private fun chooseAppAction(app: AppItemUiModel, action: Int) {
+        val actionLabel = context.getString(action)
+        touchApp(app.label, hold = true)
+        click(actionLabel)
+        awaitText(actionLabel, false)
+    }
+
+    private fun showApps(state: MutableState<AppsUiState>, item: AppItemActions) {
+        show(320f, 2f) {
+            AppsScreen(
+                state = state.value,
+                actions = AppsActions(
+                    onSearchQueryChanged = { state.value = state.value.copy(searchQuery = it) },
+                    onSearchActiveChanged = {},
+                    onToggleViewMode = {},
+                    onSortBy = {},
+                    onOpenHiddenApps = {},
+                    item = item,
+                    onRetry = {},
+                    onDismissError = {},
+                ),
+            )
         }
     }
 
@@ -204,6 +220,7 @@ class AppsScreenTest {
                         togglePin = { _, _ -> },
                         movePin = { _, _ -> },
                         hide = noHideActions,
+                        changeIcon = {},
                     ),
                     onRetry = {},
                     onDismissError = {},
@@ -227,7 +244,13 @@ class AppsScreenTest {
         val launcher = AppLauncher(context)
         val icons = AppIconLoader({ null })
         show(320f, 1.5f) {
-            AppsRoute(viewModel, launcher, icons, PaddingValues(), onOpenHiddenApps = {})
+            AppsRoute(
+                viewModel,
+                launcher,
+                icons,
+                PaddingValues(),
+                navigation = AppsNavigation(openHiddenApps = {}, changeIcon = {}),
+            )
         }
         val hide = context.getString(R.string.hide_app)
         val title = context.getString(R.string.hide_app_title, app.label)
@@ -263,9 +286,16 @@ class AppsScreenTest {
         val icons = AppIconLoader({ null })
         var openedHiddenApps = false
         show(320f, 1.5f) {
-            AppsRoute(viewModel, launcher, icons, PaddingValues()) {
-                openedHiddenApps = true
-            }
+            AppsRoute(
+                viewModel,
+                launcher,
+                icons,
+                PaddingValues(),
+                navigation = AppsNavigation(
+                    openHiddenApps = { openedHiddenApps = true },
+                    changeIcon = {},
+                ),
+            )
         }
 
         val options = context.getString(R.string.apps_options)

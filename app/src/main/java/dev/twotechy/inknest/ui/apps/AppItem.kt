@@ -1,11 +1,8 @@
 package dev.twotechy.inknest.ui.apps
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,19 +26,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.twotechy.inknest.R
+import dev.twotechy.inknest.model.AppInfo
 import dev.twotechy.inknest.platform.icons.AppIconLoader
+import dev.twotechy.inknest.ui.components.AppGridCell
 import dev.twotechy.inknest.ui.components.AppIcon
 import dev.twotechy.inknest.ui.components.ContextMenu
 import dev.twotechy.inknest.ui.components.ContextMenuItem
+import dev.twotechy.inknest.ui.components.LocalAppAppearance
 import dev.twotechy.inknest.ui.theme.InkAppGridTokens
-import dev.twotechy.inknest.ui.theme.InkBorder
 import dev.twotechy.inknest.ui.theme.InkHeaderTokens
-import dev.twotechy.inknest.ui.theme.InkRadius
 import dev.twotechy.inknest.ui.theme.InkSpacing
 
 @Composable
@@ -63,10 +59,15 @@ internal fun AppItem(
         onClick = { actions.launch(app.componentId) },
         onLongClickLabel = stringResource(R.string.app_actions),
         onLongClick = { menuExpanded = true },
-    ).padding(InkAppGridTokens.cellPadding)
+    )
     Box {
         if (mode == AppsViewMode.Grid) {
-            GridAppItem(app, icons, modifier)
+            AppGridCell(
+                AppInfo(app.componentId, app.label, app.iconVersion),
+                icons,
+                modifier,
+                app.isPinned,
+            )
         } else {
             ListAppItem(app, icons, modifier)
         }
@@ -82,31 +83,12 @@ internal fun AppItem(
 }
 
 @Composable
-private fun GridAppItem(app: AppItemUiModel, icons: AppIconLoader?, modifier: Modifier) {
-    Column(
-        modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(InkAppGridTokens.iconLabelGap),
-    ) {
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            IconFrame(app, icons, AppsViewMode.Grid)
-            if (app.isPinned) PinIcon(Modifier.align(Alignment.TopEnd))
-        }
-        Text(
-            app.label,
-            textAlign = TextAlign.Center,
-            minLines = 2,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.labelMedium,
-        )
-    }
-}
-
-@Composable
 private fun ListAppItem(app: AppItemUiModel, icons: AppIconLoader?, modifier: Modifier) {
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        IconFrame(app, icons, AppsViewMode.List)
+    Row(
+        modifier.padding(InkAppGridTokens.cellPadding),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        AppItemIcon(app, icons)
         Spacer(Modifier.width(InkSpacing.md))
         Text(
             app.label,
@@ -147,6 +129,10 @@ private fun AppItemMenu(app: AppItemUiModel, onDismiss: () -> Unit, actions: App
                 actions.movePin(app.componentId, 1)
             }
         }
+        ContextMenuItem(stringResource(R.string.app_change_icon)) {
+            onDismiss()
+            actions.changeIcon(app.componentId)
+        }
         ContextMenuItem(stringResource(R.string.app_info)) {
             onDismiss()
             actions.openInfo(app.componentId)
@@ -168,28 +154,13 @@ private fun PinIcon(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun IconFrame(app: AppItemUiModel, icons: AppIconLoader?, mode: AppsViewMode) {
-    val grid = mode == AppsViewMode.Grid
-    Box(
-        Modifier.size(
-            if (grid) InkAppGridTokens.iconFrame else InkAppGridTokens.listIconFrame,
-        ).clearAndSetSemantics {}.border(
-            InkBorder.default,
-            if (app.isPinned) {
-                MaterialTheme.colorScheme.onSurface
-            } else {
-                MaterialTheme.colorScheme.outlineVariant
-            },
-            RoundedCornerShape(InkRadius.medium),
-        ),
-        contentAlignment = Alignment.Center,
-    ) {
-        AppIcon(
-            app.componentId,
-            app.label,
-            app.iconVersion,
-            icons,
-            Modifier.size(if (grid) InkAppGridTokens.iconSize else InkAppGridTokens.listIconSize),
-        )
-    }
+private fun AppItemIcon(app: AppItemUiModel, icons: AppIconLoader?) {
+    val scale = LocalAppAppearance.current.sizePercent / 100f
+    AppIcon(
+        app.componentId,
+        app.label,
+        app.iconVersion,
+        icons,
+        Modifier.size(InkAppGridTokens.listIconFrame * scale).clearAndSetSemantics {},
+    )
 }
