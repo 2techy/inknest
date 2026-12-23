@@ -6,17 +6,23 @@ Duyệt sách được nhận diện trong các thư mục sách đã chọn, g�
 
 ## Màn hình và thao tác
 
-- Tìm tên sách/tác giả đã biết, không phân biệt hoa thường. Lọc trạng thái đọc; menu thêm có chế độ duyệt, thư mục nguồn, lưới/danh sách, sắp xếp và làm mới.
-- Mặc định xếp lần đọc gần nhất trước; có tên A–Z và tiến độ giảm dần. Giá trị chưa biết đứng sau; khi bằng nhau giữ thứ tự thư mục/định danh ổn định. Trạng thái lấy từ KOReader: 100% không tự thành Đã đọc, không có lịch sử chưa đủ kết luận Chưa đọc.
+- Tìm tên sách/tác giả/bộ sách đã biết, không phân biệt hoa thường. Lọc trạng thái đọc; menu thêm có chế độ duyệt, thư mục nguồn, lưới/danh sách, sắp xếp và làm mới.
+- Mặc định xếp lần đọc gần nhất trước; có tên A–Z, tiến độ giảm dần và thứ tự trong bộ. Giá trị chưa biết đứng sau; khi bằng nhau giữ thứ tự thư mục/định danh ổn định. Trạng thái lấy từ KOReader: 100% không tự thành Đã đọc, không có lịch sử chưa đủ kết luận Chưa đọc.
 - Chọn thư mục lọc các nguồn gốc đã cấu hình, không duyệt thư mục con. Làm mới quét mọi nguồn. Nguồn không truy cập được giữ bản chụp cũ, nguồn khác vẫn cập nhật.
 - Từ khóa, bộ lọc, thứ tự, bố cục và vị trí cuộn được khôi phục khi quay lại. Trạng thái nhập giữ cục bộ để lọc nền không đảo ký tự; bỏ nội dung IME gửi muộn sau khi đóng tìm kiếm.
 - Chạm hoặc nhấn giữ sách để xem chi tiết. Back giữ kệ; quay lại từ KOReader giữ chi tiết. HOME đóng chi tiết và hủy mở sách đang chờ. Chi tiết ẩn điều hướng chính/vuốt tab.
 
+## Duyệt bộ sách
+
+Thêm → Duyệt thư viện → Bộ sách hiển thị một nhóm cho mỗi bộ và nhóm Không có bộ sách nếu thiếu metadata. Thêm → Bố cục chuyển giữa lưới bìa và danh sách tên/số sách. Thẻ lưới xem trước tối đa ba sách theo thứ tự trong bộ, dùng bìa đã lưu hoặc hình thay thế, kèm tên bộ và số sách sau khi lọc. Chọn một bộ để xem từng sách theo thứ tự số, kể cả số thập phân như 0.5. Sách thiếu thứ tự nằm sau sách có thứ tự; các giá trị bằng nhau được sắp theo tên A–Z. Có thể đổi thứ tự trong menu sắp xếp. Thẻ sách hiển thị tên bộ và vị trí nếu có.
+
+Tên bộ chuẩn hóa khoảng trắng và chữ hoa/thường nhưng giữ dấu. Tìm kiếm, trạng thái đọc và thư mục nguồn được lọc trước khi đếm sách. Lựa chọn được khôi phục khi quay lại; Back đóng tìm kiếm trước rồi trở về danh sách bộ. EPUB hỗ trợ `calibre:series`/`calibre:series_index` và EPUB 3 `belongs-to-collection` với `collection-type=series`, `group-position`. Bộ EPUB 3 hợp lệ đầu tiên được ưu tiên. Vị trí thiếu hoặc không hợp lệ được giữ là chưa biết. Các định dạng khác hoặc EPUB thiếu metadata thuộc Không có bộ sách; không suy đoán từ tên tệp. Tệp, tiêu đề và tiến độ KOReader không bị thay đổi.
+
 ## Duyệt theo tác giả
 
-Menu thêm → Duyệt thư viện đổi giữa Tất cả sách và Tác giả. Danh sách tác giả hiện tên/số sách, chọn để mở kệ. Tìm kiếm/lọc trạng thái áp dụng trước khi đếm; sắp xếp áp dụng trong kệ. Danh sách tác giả ẩn bố cục/sắp xếp dành cho sách.
+Menu thêm → Duyệt thư viện đổi giữa Tất cả sách, Tác giả và Bộ sách. Danh sách tác giả hiện tên/số sách, chọn để mở kệ. Tìm kiếm/lọc trạng thái áp dụng trước khi đếm; sắp xếp áp dụng trong kệ. Danh sách tác giả ẩn bố cục/sắp xếp dành cho sách.
 
-Tên được chuẩn hóa khoảng trắng/hoa thường, không bỏ dấu, tách chuỗi tác giả hay đoán từ tên tệp. Sách thiếu tác giả nằm cuối dưới Không rõ tác giả. SavedStateHandle khôi phục chế độ/tác giả. Back đóng tìm kiếm trước rồi từ kệ về danh sách tác giả. Duyệt cache không quét nguồn.
+Tên được chuẩn hóa khoảng trắng/hoa thường, không bỏ dấu, tách chuỗi tác giả hay đoán từ tên tệp. Sách thiếu tác giả nằm cuối dưới Không rõ tác giả. DataStore lưu chế độ duyệt, bố cục lưới/danh sách, thứ tự sắp xếp và kệ tác giả/bộ sách đã chọn qua các lần mở lại và chuyển ứng dụng. Tìm kiếm tạm thời từ Home không thay thế lựa chọn đã lưu. Lỗi đọc/ghi tùy chọn được hiển thị; hãy chọn lại chế độ sau khi khắc phục lỗi lưu trữ. Back đóng tìm kiếm trước rồi từ kệ về danh sách tác giả. Duyệt cache không quét nguồn.
 
 ## Chi tiết sách
 
@@ -33,7 +39,7 @@ Thống kê ghép ID KOReader đã nhập bằng partialMD5 tương thích trong
 
 | Phần mở rộng được nhận diện | Thông tin sách và bìa |
 | --- | --- |
-| `epub` | Tên, tác giả đầu tiên và bìa raster được hỗ trợ, nếu có. |
+| `epub` | Tên, tác giả đầu tiên, bộ sách/vị trí và bìa raster được hỗ trợ, nếu có. |
 | `pdf` | Tên tệp và ảnh trang đầu; tệp có mật khẩu dùng bìa mặc định. |
 | `fb2` | Tên, tác giả đầu tiên, annotation dạng văn bản và bìa raster được tham chiếu. |
 | `cbz` | Title/Writer/Summary từ ComicInfo nếu có; FrontCover hoặc ảnh đầu theo thứ tự tự nhiên. |

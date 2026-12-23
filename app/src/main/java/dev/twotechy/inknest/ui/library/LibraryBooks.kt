@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import dev.twotechy.inknest.R
 import dev.twotechy.inknest.model.ReadingItem
 import dev.twotechy.inknest.ui.theme.InkLibraryTokens
 import dev.twotechy.inknest.ui.theme.InkSpacing
@@ -34,8 +36,9 @@ internal fun LibraryBooks(
     val authorGrid = rememberLazyGridState()
     val authorList = rememberLazyListState()
     val index = rememberLazyListState()
-    val grid = if (state.options.authorKey == null) flatGrid else authorGrid
-    val list = if (state.options.authorKey == null) flatList else authorList
+    val seriesGrid = rememberLazyGridState()
+    val grid = if (state.options.shelfKey == null) flatGrid else authorGrid
+    val list = if (state.options.shelfKey == null) flatList else authorList
     val criteria =
         listOf(
             state.options.query,
@@ -53,26 +56,41 @@ internal fun LibraryBooks(
             authorGrid.scrollToItem(0)
             authorList.scrollToItem(0)
             index.scrollToItem(0)
+            seriesGrid.scrollToItem(0)
             previous = criteria
         }
     }
-    var previousAuthor by remember { mutableStateOf(state.options.authorKey) }
-    LaunchedEffect(state.options.authorKey) {
-        if (state.options.authorKey != null && previousAuthor != state.options.authorKey) {
+    var previousAuthor by remember { mutableStateOf(state.options.shelfKey) }
+    LaunchedEffect(state.options.shelfKey) {
+        if (state.options.shelfKey != null && previousAuthor != state.options.shelfKey) {
             authorGrid.scrollToItem(0)
             authorList.scrollToItem(0)
         }
-        previousAuthor = state.options.authorKey
+        previousAuthor = state.options.shelfKey
     }
-    if (state.authorIndex) {
+    if (state.collectionIndex &&
+        !(state.seriesIndex && state.options.viewMode == LibraryViewMode.Grid)
+    ) {
         LazyColumn(
             state = index,
             modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(InkSpacing.md),
         ) {
             item(key = "controls") { header() }
-            items(state.authors, key = LibraryAuthor::key) {
-                LibraryAuthorRow(it) { actions.author(it) }
+            if (state.seriesIndex) {
+                items(state.series, key = LibrarySeries::key) {
+                    LibraryCollectionRow(
+                        it.name ?: stringResource(R.string.library_no_series),
+                        it.count,
+                    ) { actions.series(it) }
+                }
+            } else {
+                items(state.authors, key = LibraryAuthor::key) {
+                    LibraryCollectionRow(
+                        it.name ?: stringResource(R.string.library_unknown_author),
+                        it.count,
+                    ) { actions.author(it) }
+                }
             }
         }
         return
@@ -85,7 +103,7 @@ internal fun LibraryBooks(
         if (state.options.viewMode == LibraryViewMode.Grid) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
-                state = grid,
+                state = if (state.seriesIndex) seriesGrid else grid,
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalArrangement = Arrangement.spacedBy(InkSpacing.lg),
@@ -95,8 +113,14 @@ internal fun LibraryBooks(
                 }, contentType = "controls") {
                     header()
                 }
-                items(state.books, key = ReadingItem::libraryKey, contentType = { "book" }) {
-                    LibraryGridBook(it, { actions.open(it) }, { actions.details(it) })
+                if (state.seriesIndex) {
+                    items(state.series, key = LibrarySeries::key, contentType = { "series" }) {
+                        LibrarySeriesCard(it) { actions.series(it) }
+                    }
+                } else {
+                    items(state.books, key = ReadingItem::libraryKey, contentType = { "book" }) {
+                        LibraryGridBook(it, { actions.open(it) }, { actions.details(it) })
+                    }
                 }
             }
         } else {

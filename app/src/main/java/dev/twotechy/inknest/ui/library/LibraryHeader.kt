@@ -27,7 +27,7 @@ internal fun LibraryHeader(state: LibraryUiState, actions: LibraryActions) {
     } else {
         ScreenHeader(
             stringResource(R.string.library_title),
-            onBack = if (state.options.authorKey !=
+            onBack = if (state.options.shelfKey !=
                 null
             ) {
                 actions.backToAuthors

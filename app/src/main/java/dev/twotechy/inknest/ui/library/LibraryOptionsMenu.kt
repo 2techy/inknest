@@ -88,7 +88,9 @@ internal fun LibraryOptionsMenu(state: LibraryUiState, actions: LibraryActions) 
 
 @Composable
 private fun LibraryMenuSections(state: LibraryUiState, select: (LibraryMenuPage) -> Unit) {
-    val pages = if (state.authorIndex) {
+    val pages = if (state.seriesIndex) {
+        listOf(LibraryMenuPage.Browse, LibraryMenuPage.Folders, LibraryMenuPage.Layout)
+    } else if (state.authorIndex) {
         listOf(LibraryMenuPage.Browse, LibraryMenuPage.Folders)
     } else {
         listOf(
@@ -121,12 +123,10 @@ private fun libraryMenuChoices(
     LibraryMenuPage.Browse -> LibraryBrowse.entries.map { mode ->
         LibraryMenuChoice(
             stringResource(
-                if (mode ==
-                    LibraryBrowse.Books
-                ) {
-                    R.string.library_all_books
-                } else {
-                    R.string.library_authors
+                when (mode) {
+                    LibraryBrowse.Books -> R.string.library_all_books
+                    LibraryBrowse.Authors -> R.string.library_authors
+                    LibraryBrowse.Series -> R.string.library_series
                 },
             ),
             mode == state.options.browse,
@@ -164,12 +164,14 @@ private fun LibrarySort.label() = when (this) {
     LibrarySort.Recent -> R.string.library_sort_recent
     LibrarySort.Title -> R.string.library_sort_title
     LibrarySort.Progress -> R.string.library_sort_progress
+    LibrarySort.Series -> R.string.library_sort_series
 }
 
 private fun LibrarySort.icon() = when (this) {
     LibrarySort.Recent -> R.drawable.ic_clock
     LibrarySort.Title -> R.drawable.ic_sort_name_ascending
     LibrarySort.Progress -> R.drawable.ic_reading_progress
+    LibrarySort.Series -> R.drawable.ic_library_sort
 }
 
 private fun LibraryMenuPage.icon(): Int = when (this) {
