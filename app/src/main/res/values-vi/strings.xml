@@ -359,4 +359,9 @@
     <string name="book_details_no_history">Chưa có ngày đọc được ghi nhận.</string>
     <string name="book_details_history_page">Trang %1$d / %2$d</string>
     <string name="book_details_last_read_value">Đọc gần nhất: %1$s</string>
+    <string name="library_series">Bộ sách</string>
+    <string name="library_no_series">Không có bộ sách</string>
+    <string name="library_back_series">Quay lại bộ sách</string>
+    <string name="library_sort_series">Thứ tự trong bộ</string>
+    <string name="library_series_position">%1$s · %2$s</string>
 </resources>

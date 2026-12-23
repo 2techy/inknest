@@ -28,6 +28,8 @@ internal class BookMetadataReader(
             item.copy(
                 title = metadata.title,
                 description = metadata.description,
+                series = metadata.series,
+                seriesIndex = metadata.seriesIndex,
                 author = metadata.author,
                 coverUri = metadata.coverUri,
                 progress = sidecar?.percent?.let { (it * 100).roundToInt() },
@@ -49,6 +51,8 @@ internal class BookMetadataReader(
             item.copy(
                 title = metadata.title,
                 description = metadata.description,
+                series = metadata.series,
+                seriesIndex = metadata.seriesIndex,
                 author = metadata.author,
                 coverUri = metadata.coverUri,
             ),
@@ -81,6 +85,8 @@ internal class BookMetadataReader(
             author = parsed?.author,
             coverUri = cover,
             description = parsed?.description,
+            series = parsed?.series,
+            seriesIndex = parsed?.seriesIndex,
         )
     }
 

@@ -17,14 +17,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import dev.twotechy.inknest.R
 import dev.twotechy.inknest.ui.theme.InkHeaderTokens
 import dev.twotechy.inknest.ui.theme.InkSpacing
 
 @Composable
-internal fun LibraryAuthorRow(author: LibraryAuthor, click: () -> Unit) {
+internal fun LibraryCollectionRow(name: String, count: Int, click: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().heightIn(
             min = InkHeaderTokens.touchTarget,
@@ -40,12 +39,12 @@ internal fun LibraryAuthorRow(author: LibraryAuthor, click: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            author.name ?: stringResource(R.string.library_unknown_author),
+            name,
             Modifier.weight(1f),
             style = MaterialTheme.typography.bodyLarge,
         )
         Text(
-            pluralStringResource(R.plurals.library_author_count, author.count, author.count),
+            pluralStringResource(R.plurals.library_author_count, count, count),
             style = MaterialTheme.typography.bodyMedium,
         )
         Icon(

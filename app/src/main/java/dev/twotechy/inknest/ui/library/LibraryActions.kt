@@ -16,5 +16,6 @@ internal data class LibraryActions(
     val folder: (String?) -> Unit = {},
     val browse: (LibraryBrowse) -> Unit = {},
     val author: (LibraryAuthor) -> Unit = {},
+    val series: (LibrarySeries) -> Unit = {},
     val backToAuthors: () -> Unit = {},
 )

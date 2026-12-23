@@ -57,6 +57,8 @@ internal class ReadingCache(
                 it.author,
                 it.coverUri,
                 it.description,
+                it.series,
+                it.seriesIndex,
             )
         }
     }
@@ -73,6 +75,8 @@ internal class ReadingCache(
                     path = it.id.path,
                     title = it.title,
                     description = it.description,
+                    series = it.series,
+                    seriesIndex = it.seriesIndex,
                     availability = it.availability.name,
                     author = it.author,
                     progress = it.progress,

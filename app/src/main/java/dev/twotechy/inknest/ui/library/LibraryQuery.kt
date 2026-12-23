@@ -21,7 +21,11 @@ internal fun selectLibraryBooks(
 }
 
 private fun ReadingItem.matches(query: String): Boolean = query.isEmpty() ||
-    title.contains(query, ignoreCase = true) || author?.contains(query, ignoreCase = true) == true
+    title.contains(
+        query,
+        ignoreCase = true,
+    ) || author?.contains(query, ignoreCase = true) == true ||
+    series?.contains(query, ignoreCase = true) == true
 
 private fun ReadingItem.matches(filter: LibraryFilter): Boolean = when (filter) {
     LibraryFilter.All -> true
@@ -39,6 +43,8 @@ private fun bookOrder(sort: LibrarySort): Comparator<IndexedValue<ReadingItem>> 
 
     LibrarySort.Title -> compareBy<IndexedValue<ReadingItem>> { it.value.title.isBlank() }
         .thenBy { it.value.title.lowercase(Locale.ROOT) }
+
+    LibrarySort.Series -> librarySeriesOrder
 
     LibrarySort.Progress -> compareByDescending<IndexedValue<ReadingItem>> {
         it.value.progress !=
@@ -61,10 +67,11 @@ internal fun libraryUiState(catalog: LibraryCatalog, options: LibraryOptions): L
     return LibraryUiState(
         options = options,
         books = matches.filter {
-            options.authorKey == null ||
-                libraryAuthorKey(it.author) == options.authorKey
+            (options.authorKey == null || libraryAuthorKey(it.author) == options.authorKey) &&
+                (options.seriesKey == null || librarySeriesKey(it.series) == options.seriesKey)
         },
         authors = libraryAuthors(matches),
+        series = librarySeries(matches),
         totalCount = scoped.size,
         folders = catalog.folders,
         loading = (folder?.loading ?: catalog.loading) && scoped.isEmpty(),

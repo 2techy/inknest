@@ -6,17 +6,23 @@ Browse recognized books in your selected Books folders, including subfolders and
 
 ## Screen and interactions
 
-- Search titles/known authors without case sensitivity. Filter by reading status; More offers browsing, source folders, grid/list layout, sorting and Refresh.
-- Default sort is last-read descending; alternatives are title A–Z and progress descending. Unknown values follow known values; ties keep stable folder/identity order. Status comes from KOReader: 100% alone does not mean Finished, and no history does not prove Unread.
+- Search titles/known authors/series without case sensitivity. Filter by reading status; More offers browsing, source folders, grid/list layout, sorting and Refresh.
+- Default sort is last-read descending; alternatives are title A–Z, progress descending and series order. Unknown values follow known values; ties keep stable folder/identity order. Status comes from KOReader: 100% alone does not mean Finished, and no history does not prove Unread.
 - A folder choice filters configured roots, not filesystem subdirectories. Refresh scans all roots. An unavailable root keeps its snapshot while available roots update.
 - Query, filters, sort, layout and scroll restore when returning. Search editing stays local to avoid background filtering reordering input; late IME commits after closing are ignored.
 - Tap or long-press a book to open details. Back preserves the shelf; returning from KOReader preserves details. HOME closes details and cancels pending opening. Details hides main navigation/tab swipes.
 
 ## Browsing authors
 
-More → Browse library switches between All books and Authors. Authors shows name/count rows leading to shelves. Search/status filters apply before counts; book sorting applies inside shelves. The author index omits book layout/sort controls.
+More → Browse library switches between All books, Authors and Series. Authors shows name/count rows leading to shelves. Search/status filters apply before counts; book sorting applies inside shelves. The author index omits book layout/sort controls.
 
 Names normalize whitespace/case without removing accents, splitting creator strings or guessing from filenames. Missing authors appear last under Unknown author. Browse mode/author restore through SavedStateHandle. Back closes search before returning from an author shelf to the index. Browsing cached data never scans sources.
+
+## Browsing series
+
+More → Browse library → Series shows one row per series and a No series row for missing metadata. Selecting a series opens individual books in numeric series order (including fractional positions such as 0.5); missing positions follow known positions, with title A–Z as a tie-breaker. More → Sort by can change this order. Book cards show the series and position when known.
+
+Series names normalize whitespace/case but preserve accents. Search, reading-status and source-folder filters apply before group counts. Selection restores when returning; Back closes search before returning to the series index. EPUB metadata supplies Calibre `calibre:series`/`calibre:series_index`, or EPUB 3 `belongs-to-collection` with `collection-type=series` and `group-position` refinements. The first explicit EPUB 3 series takes precedence. Missing or invalid positions remain unknown. Other formats and EPUBs without series metadata stay under No series; filenames are not used to guess a series. Files, titles and KOReader progress are never changed.
 
 ## Book details
 
@@ -33,7 +39,7 @@ Statistics links imported KOReader IDs by compatible partialMD5 within the sourc
 
 | Recognized extensions | Metadata and artwork |
 | --- | --- |
-| `epub` | Title, first creator and supported raster cover when available. |
+| `epub` | Title, first creator, series/position and supported raster cover when available. |
 | `pdf` | Filename and a thumbnail of the first page; password-protected files use a placeholder. |
 | `fb2` | Title, first author, plain-text annotation and referenced raster cover. |
 | `cbz` | ComicInfo Title/Writer/Summary when present; FrontCover or the first naturally sorted image. |

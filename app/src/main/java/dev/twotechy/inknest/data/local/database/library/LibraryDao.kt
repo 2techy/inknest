@@ -62,7 +62,15 @@ internal interface LibraryDao : BookProfileDao {
         }
         putProfiles(
             books.zip(files) { book, file ->
-                BookEntity(file.bookId, book.title, book.author, book.coverUri, book.description)
+                BookEntity(
+                    file.bookId,
+                    book.title,
+                    book.author,
+                    book.coverUri,
+                    book.description,
+                    book.series,
+                    book.seriesIndex,
+                )
             },
         )
         insertFiles(files)

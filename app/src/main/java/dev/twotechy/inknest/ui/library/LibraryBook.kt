@@ -132,6 +132,23 @@ private fun LibraryBookDetails(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        book.series?.let { series ->
+            val position = book.seriesIndex?.takeIf { it.isFinite() && it >= 0 }
+                ?.let { java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString() }
+            Text(
+                if (position ==
+                    null
+                ) {
+                    series
+                } else {
+                    stringResource(R.string.library_series_position, series, position)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         book.author?.let {
             Text(
                 it,

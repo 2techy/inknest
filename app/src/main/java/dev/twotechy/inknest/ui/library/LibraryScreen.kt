@@ -78,9 +78,13 @@ private fun LibraryBody(state: LibraryUiState, actions: LibraryActions) {
     LibraryBooks(state, actions) {
         Column(verticalArrangement = Arrangement.spacedBy(InkSpacing.md)) {
             LibraryFilters(state.options.filter, state.totalCount, actions.filter)
-            state.options.authorKey?.let {
+            state.options.shelfKey?.let {
                 Text(
-                    state.options.authorName ?: stringResource(R.string.library_unknown_author),
+                    if (state.options.seriesKey != null) {
+                        state.options.seriesName ?: stringResource(R.string.library_no_series)
+                    } else {
+                        state.options.authorName ?: stringResource(R.string.library_unknown_author)
+                    },
                     style = MaterialTheme.typography.titleMedium,
                 )
                 Text(
@@ -165,11 +169,19 @@ private fun LibraryStatePanel(title: Int, detail: Int, settings: (() -> Unit)? =
 @Composable
 private fun LibraryShelfEmptyState(state: LibraryUiState, actions: LibraryActions) {
     if (state.books.isEmpty()) {
-        if (state.options.authorKey !=
+        if (state.options.shelfKey !=
             null
         ) {
             ActionButton(
-                stringResource(R.string.library_back_authors),
+                stringResource(
+                    if (state.options.seriesKey !=
+                        null
+                    ) {
+                        R.string.library_back_series
+                    } else {
+                        R.string.library_back_authors
+                    },
+                ),
                 onClick = actions.backToAuthors,
             )
         }

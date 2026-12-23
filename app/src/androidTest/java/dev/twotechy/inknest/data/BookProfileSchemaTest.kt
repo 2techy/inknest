@@ -81,6 +81,8 @@ private suspend fun seedProfiles(database: ReadingDatabase) {
                 author = "Author",
                 fingerprint = "revision1",
                 checksum = "hash",
+                series = "Cycle",
+                seriesIndex = 2.5,
             ),
         ),
     )
@@ -137,9 +139,14 @@ private suspend fun verifyFileProfiles(database: ReadingDatabase) {
     val history = checkNotNull(reading.book("source", "snapshot", BOOK_PATH))
     assertEquals("Catalog", history.title)
     assertEquals("Author", history.author)
+    assertEquals("Cycle", history.series)
+    assertEquals(2.5, history.seriesIndex)
     assertEquals(42, history.progress)
     assertEquals(0, history.historyOrder)
 
+    val current = checkNotNull(reading.get("source", "snapshot")).book
+    assertEquals("Cycle", current?.series)
+    assertEquals(2.5, current?.seriesIndex)
     val original = checkNotNull(library.book("source", "folder", BOOK_PATH))
     library.putBooks(listOf(original.copy(title = "Updated metadata", checksum = null)))
     assertEquals("Updated metadata", reading.book("source", "snapshot", BOOK_PATH)?.title)
@@ -191,6 +198,8 @@ private suspend fun verifyStatisticsProfiles(database: ReadingDatabase) {
                 "Copy",
                 fingerprint = "r",
                 checksum = "hash",
+                series = "Cycle",
+                seriesIndex = 2.5,
             ),
         ),
     )

@@ -155,7 +155,7 @@ Do not invent a `:benchmark:lintBenchmark` task; this test module has no such ta
 
 ## Data, generated files and release boundaries
 
-- Room is currently schema 9. A schema change invalidates the disposable cache and Room
+- Room is currently schema 10. A schema change invalidates the disposable cache and Room
   rebuilds it from the configured sources. DataStore owns pins/preferences/source selections
   separately. Decide schema and migration changes explicitly.
 - Generate schemas through Room/KSP and profiles through the benchmark workflow.

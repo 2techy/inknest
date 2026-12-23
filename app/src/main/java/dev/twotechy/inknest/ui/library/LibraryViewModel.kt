@@ -60,8 +60,13 @@ internal class LibraryViewModel(
             authorName = name,
         )
     }
+    private val seriesBrowsing = combine(
+        browsing,
+        savedState.getStateFlow<String?>("librarySeries", null),
+        savedState.getStateFlow<String?>("librarySeriesName", null),
+    ) { options, series, name -> options.copy(seriesKey = series, seriesName = name) }
     private val catalog = repository.catalog
-    val uiState = combine(catalog, browsing) { catalog, options -> catalog to options }
+    val uiState = combine(catalog, seriesBrowsing) { catalog, options -> catalog to options }
         .mapLatest { (catalog, options) ->
             val selected = options.folderUri?.takeIf { uri ->
                 catalog.folders.any { it.uri == uri }
@@ -74,6 +79,8 @@ internal class LibraryViewModel(
                 folderUri = selected,
                 authorKey = if (removed) null else options.authorKey,
                 authorName = if (removed) null else options.authorName,
+                seriesKey = if (removed) null else options.seriesKey,
+                seriesName = if (removed) null else options.seriesName,
             )
             withContext(queryDispatcher) {
                 libraryUiState(catalog, effective)
@@ -121,7 +128,14 @@ internal class LibraryViewModel(
         savedState["libraryAuthorName"] = value.name
         savedState["libraryAuthor"] = value.key
     }
+    fun series(value: LibrarySeries) {
+        savedState["librarySeriesName"] = value.name
+        savedState["librarySeries"] = value.key
+        sort(LibrarySort.Series)
+    }
     fun backToAuthors() {
+        savedState["librarySeries"] = null
+        savedState["librarySeriesName"] = null
         savedState["libraryAuthor"] = null
         savedState["libraryAuthorName"] = null
     }

@@ -33,7 +33,7 @@ import kotlinx.coroutines.Dispatchers
         StatisticsBookEntity::class,
     ],
     views = [ReadingBookRow::class, LibraryBookRow::class],
-    version = 9,
+    version = 10,
     exportSchema = true,
 )
 internal abstract class ReadingDatabase : RoomDatabase() {
