@@ -9,6 +9,7 @@ import dev.twotechy.inknest.model.AppPreferences
 import dev.twotechy.inknest.model.AppVisibilityChange
 import dev.twotechy.inknest.model.DisplayMode
 import dev.twotechy.inknest.model.LauncherAppPreferences
+import dev.twotechy.inknest.model.LibraryBrowsingPreferences
 import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
@@ -107,6 +108,15 @@ class DataStoreUserPreferencesRepositoryTest {
                 CoroutineScope(backgroundScope.coroutineContext + firstJob),
             )
             val repository = DataStoreUserPreferencesRepository(store)
+            repository.setLibraryBrowsing(
+                LibraryBrowsingPreferences(
+                    browse = "Series",
+                    layout = "List",
+                    sort = "Series",
+                    seriesKey = "red-rising",
+                    seriesName = "Red Rising",
+                ),
+            )
             repository.pin("reader/Activity")
             repository.changeAppVisibility(AppVisibilityChange.Hide("hidden", 25))
             repository.setDisplayMode(DisplayMode.Color)
@@ -124,6 +134,17 @@ class DataStoreUserPreferencesRepositoryTest {
                 CoroutineScope(backgroundScope.coroutineContext + secondJob),
             )
             val repository = DataStoreUserPreferencesRepository(store)
+            val browsing = LibraryBrowsingPreferences(
+                browse = "Series",
+                layout = "List",
+                sort = "Series",
+                seriesKey = "red-rising",
+                seriesName = "Red Rising",
+            )
+            assertEquals(browsing, repository.libraryBrowsing.first())
+            repository.setLibraryBrowsing(browsing.copy(seriesKey = null, seriesName = null))
+            assertEquals(null, repository.libraryBrowsing.first().seriesKey)
+            assertEquals(null, repository.libraryBrowsing.first().seriesName)
             assertEquals(listOf("reader/Activity"), repository.pinnedComponentIds.first())
             assertEquals(
                 mapOf("hidden" to 25L),

@@ -364,4 +364,5 @@
     <string name="library_back_series">Quay lại bộ sách</string>
     <string name="library_sort_series">Thứ tự trong bộ</string>
     <string name="library_series_position">%1$s · %2$s</string>
+    <string name="library_preferences_error">Không thể khôi phục hoặc lưu chế độ xem thư viện. Lựa chọn hiện tại có thể không được giữ sau khi khởi động lại.</string>
 </resources>

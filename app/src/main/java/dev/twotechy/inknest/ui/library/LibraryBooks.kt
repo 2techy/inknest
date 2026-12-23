@@ -36,6 +36,7 @@ internal fun LibraryBooks(
     val authorGrid = rememberLazyGridState()
     val authorList = rememberLazyListState()
     val index = rememberLazyListState()
+    val seriesGrid = rememberLazyGridState()
     val grid = if (state.options.shelfKey == null) flatGrid else authorGrid
     val list = if (state.options.shelfKey == null) flatList else authorList
     val criteria =
@@ -55,6 +56,7 @@ internal fun LibraryBooks(
             authorGrid.scrollToItem(0)
             authorList.scrollToItem(0)
             index.scrollToItem(0)
+            seriesGrid.scrollToItem(0)
             previous = criteria
         }
     }
@@ -66,7 +68,9 @@ internal fun LibraryBooks(
         }
         previousAuthor = state.options.shelfKey
     }
-    if (state.collectionIndex) {
+    if (state.collectionIndex &&
+        !(state.seriesIndex && state.options.viewMode == LibraryViewMode.Grid)
+    ) {
         LazyColumn(
             state = index,
             modifier = Modifier.fillMaxSize(),
@@ -99,7 +103,7 @@ internal fun LibraryBooks(
         if (state.options.viewMode == LibraryViewMode.Grid) {
             LazyVerticalGrid(
                 columns = GridCells.Fixed(columns),
-                state = grid,
+                state = if (state.seriesIndex) seriesGrid else grid,
                 modifier = Modifier.fillMaxSize(),
                 horizontalArrangement = Arrangement.spacedBy(gap),
                 verticalArrangement = Arrangement.spacedBy(InkSpacing.lg),
@@ -109,8 +113,14 @@ internal fun LibraryBooks(
                 }, contentType = "controls") {
                     header()
                 }
-                items(state.books, key = ReadingItem::libraryKey, contentType = { "book" }) {
-                    LibraryGridBook(it, { actions.open(it) }, { actions.details(it) })
+                if (state.seriesIndex) {
+                    items(state.series, key = LibrarySeries::key, contentType = { "series" }) {
+                        LibrarySeriesCard(it) { actions.series(it) }
+                    }
+                } else {
+                    items(state.books, key = ReadingItem::libraryKey, contentType = { "book" }) {
+                        LibraryGridBook(it, { actions.open(it) }, { actions.details(it) })
+                    }
                 }
             }
         } else {

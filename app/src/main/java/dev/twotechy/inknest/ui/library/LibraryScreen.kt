@@ -77,6 +77,12 @@ internal fun LibraryScreen(
 private fun LibraryBody(state: LibraryUiState, actions: LibraryActions) {
     LibraryBooks(state, actions) {
         Column(verticalArrangement = Arrangement.spacedBy(InkSpacing.md)) {
+            if (state.preferencesSaveFailed || state.preferencesReadFailed) {
+                Text(
+                    stringResource(R.string.library_preferences_error),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             LibraryFilters(state.options.filter, state.totalCount, actions.filter)
             state.options.shelfKey?.let {
                 Text(

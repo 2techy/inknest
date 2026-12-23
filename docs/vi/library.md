@@ -14,7 +14,7 @@ Duyệt sách được nhận diện trong các thư mục sách đã chọn, g�
 
 ## Duyệt bộ sách
 
-Thêm → Duyệt thư viện → Bộ sách hiển thị một hàng cho mỗi bộ, cùng hàng Không có bộ sách nếu thiếu metadata. Chọn một bộ để xem từng sách theo thứ tự số, kể cả số thập phân như 0.5. Sách thiếu thứ tự nằm sau sách có thứ tự; các giá trị bằng nhau được sắp theo tên A–Z. Có thể đổi thứ tự trong menu sắp xếp. Thẻ sách hiển thị tên bộ và vị trí nếu có.
+Thêm → Duyệt thư viện → Bộ sách hiển thị một nhóm cho mỗi bộ và nhóm Không có bộ sách nếu thiếu metadata. Thêm → Bố cục chuyển giữa lưới bìa và danh sách tên/số sách. Thẻ lưới xem trước tối đa ba sách theo thứ tự trong bộ, dùng bìa đã lưu hoặc hình thay thế, kèm tên bộ và số sách sau khi lọc. Chọn một bộ để xem từng sách theo thứ tự số, kể cả số thập phân như 0.5. Sách thiếu thứ tự nằm sau sách có thứ tự; các giá trị bằng nhau được sắp theo tên A–Z. Có thể đổi thứ tự trong menu sắp xếp. Thẻ sách hiển thị tên bộ và vị trí nếu có.
 
 Tên bộ chuẩn hóa khoảng trắng và chữ hoa/thường nhưng giữ dấu. Tìm kiếm, trạng thái đọc và thư mục nguồn được lọc trước khi đếm sách. Lựa chọn được khôi phục khi quay lại; Back đóng tìm kiếm trước rồi trở về danh sách bộ. EPUB hỗ trợ `calibre:series`/`calibre:series_index` và EPUB 3 `belongs-to-collection` với `collection-type=series`, `group-position`. Bộ EPUB 3 hợp lệ đầu tiên được ưu tiên. Vị trí thiếu hoặc không hợp lệ được giữ là chưa biết. Các định dạng khác hoặc EPUB thiếu metadata thuộc Không có bộ sách; không suy đoán từ tên tệp. Tệp, tiêu đề và tiến độ KOReader không bị thay đổi.
 
@@ -22,7 +22,7 @@ Tên bộ chuẩn hóa khoảng trắng và chữ hoa/thường nhưng giữ d�
 
 Menu thêm → Duyệt thư viện đổi giữa Tất cả sách, Tác giả và Bộ sách. Danh sách tác giả hiện tên/số sách, chọn để mở kệ. Tìm kiếm/lọc trạng thái áp dụng trước khi đếm; sắp xếp áp dụng trong kệ. Danh sách tác giả ẩn bố cục/sắp xếp dành cho sách.
 
-Tên được chuẩn hóa khoảng trắng/hoa thường, không bỏ dấu, tách chuỗi tác giả hay đoán từ tên tệp. Sách thiếu tác giả nằm cuối dưới Không rõ tác giả. SavedStateHandle khôi phục chế độ/tác giả. Back đóng tìm kiếm trước rồi từ kệ về danh sách tác giả. Duyệt cache không quét nguồn.
+Tên được chuẩn hóa khoảng trắng/hoa thường, không bỏ dấu, tách chuỗi tác giả hay đoán từ tên tệp. Sách thiếu tác giả nằm cuối dưới Không rõ tác giả. DataStore lưu chế độ duyệt, bố cục lưới/danh sách, thứ tự sắp xếp và kệ tác giả/bộ sách đã chọn qua các lần mở lại và chuyển ứng dụng. Tìm kiếm tạm thời từ Home không thay thế lựa chọn đã lưu. Lỗi đọc/ghi tùy chọn được hiển thị; hãy chọn lại chế độ sau khi khắc phục lỗi lưu trữ. Back đóng tìm kiếm trước rồi từ kệ về danh sách tác giả. Duyệt cache không quét nguồn.
 
 ## Chi tiết sách
 

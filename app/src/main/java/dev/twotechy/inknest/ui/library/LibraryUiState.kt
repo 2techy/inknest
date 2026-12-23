@@ -11,6 +11,8 @@ internal data class LibraryUiState(
     val authors: List<LibraryAuthor> = emptyList(),
     val series: List<LibrarySeries> = emptyList(),
     val totalCount: Int = 0,
+    val preferencesSaveFailed: Boolean = false,
+    val preferencesReadFailed: Boolean = false,
     val loading: Boolean = true,
     val notConfigured: Boolean = false,
     val error: ReadingSyncIssue? = null,

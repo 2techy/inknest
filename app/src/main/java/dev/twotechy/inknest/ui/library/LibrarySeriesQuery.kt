@@ -12,7 +12,12 @@ internal fun librarySeriesKey(value: String?): String =
 
 internal fun librarySeries(books: List<ReadingItem>): List<LibrarySeries> =
     books.groupBy { librarySeriesKey(it.series) }.map { (key, items) ->
-        LibrarySeries(key, seriesName(items.first().series), items.size)
+        LibrarySeries(
+            key,
+            seriesName(items.first().series),
+            items.size,
+            items.withIndex().sortedWith(librarySeriesOrder).take(3).map { it.value.coverUri },
+        )
     }.sortedWith(compareBy<LibrarySeries> { it.name == null }.thenBy { it.key })
 
 internal val librarySeriesOrder: Comparator<IndexedValue<ReadingItem>> =

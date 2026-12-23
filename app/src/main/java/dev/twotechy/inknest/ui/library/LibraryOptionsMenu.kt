@@ -88,7 +88,9 @@ internal fun LibraryOptionsMenu(state: LibraryUiState, actions: LibraryActions) 
 
 @Composable
 private fun LibraryMenuSections(state: LibraryUiState, select: (LibraryMenuPage) -> Unit) {
-    val pages = if (state.collectionIndex) {
+    val pages = if (state.seriesIndex) {
+        listOf(LibraryMenuPage.Browse, LibraryMenuPage.Folders, LibraryMenuPage.Layout)
+    } else if (state.authorIndex) {
         listOf(LibraryMenuPage.Browse, LibraryMenuPage.Folders)
     } else {
         listOf(

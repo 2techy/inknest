@@ -142,7 +142,12 @@ internal class AppContainer(
 
     val libraryViewModelFactory = viewModelFactory {
         initializer {
-            LibraryViewModel(libraryRepository, createSavedStateHandle(), readingOpenRepository)
+            LibraryViewModel(
+                libraryRepository,
+                createSavedStateHandle(),
+                readingOpenRepository,
+                userPreferencesRepository,
+            )
         }
     }
 

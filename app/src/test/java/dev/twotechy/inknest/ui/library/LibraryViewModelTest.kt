@@ -3,15 +3,20 @@ package dev.twotechy.inknest.ui.library
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import dev.twotechy.inknest.data.repository.TestReadingOpenRepository
+import dev.twotechy.inknest.data.repository.TestUserPreferencesRepository
 import dev.twotechy.inknest.data.repository.library.LibraryFolder
+import dev.twotechy.inknest.data.repository.preferences.UserPreferencesRepository
 import dev.twotechy.inknest.model.BookAvailability
+import dev.twotechy.inknest.model.LibraryBrowsingPreferences
 import dev.twotechy.inknest.model.ReadingItem
 import dev.twotechy.inknest.model.ReadingItemId
 import dev.twotechy.inknest.model.ReadingStatus
 import dev.twotechy.inknest.model.ReadingSyncIssue
 import dev.twotechy.inknest.model.ReadingSyncStatus
+import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
@@ -83,7 +88,14 @@ class LibraryViewModelTest {
         try {
             val source = CachedBooks()
             val handle = SavedStateHandle()
-            val first = LibraryViewModel(source, handle, TestReadingOpenRepository(), dispatcher)
+            val first =
+                LibraryViewModel(
+                    source,
+                    handle,
+                    TestReadingOpenRepository(),
+                    TestUserPreferencesRepository(),
+                    dispatcher,
+                )
             store.put("first", first)
             backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
                 first.uiState.collect()
@@ -105,6 +117,7 @@ class LibraryViewModelTest {
                     source,
                     SavedStateHandle(values),
                     TestReadingOpenRepository(),
+                    TestUserPreferencesRepository(),
                     dispatcher,
                 )
             store.put("restored", restored)
@@ -149,6 +162,132 @@ class LibraryViewModelTest {
             assertEquals(LibrarySort.Series, restored.uiState.value.options.sort)
             assertEquals(LibraryViewMode.List, restored.uiState.value.options.viewMode)
             assertEquals(0, source.refreshes)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun freshLaunchRestoresSeriesShelfAndHomeSearchDoesNotOverwritePreference() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val store = ViewModelStore()
+        try {
+            val source = CachedBooks()
+            val preferences = TestUserPreferencesRepository()
+            val first =
+                LibraryViewModel(
+                    source,
+                    SavedStateHandle(),
+                    TestReadingOpenRepository(),
+                    preferences,
+                    dispatcher,
+                )
+            store.put("first", first)
+            runCurrent()
+            first.browse(LibraryBrowse.Series)
+            first.series(LibrarySeries("red-rising", "Red Rising", 2))
+            first.toggleView()
+            runCurrent()
+            val expected = preferences.libraryBrowsing.value
+            first.startHomeSearch()
+            runCurrent()
+            assertEquals(expected, preferences.libraryBrowsing.value)
+            store.clear()
+            val restored =
+                LibraryViewModel(
+                    source,
+                    SavedStateHandle(),
+                    TestReadingOpenRepository(),
+                    preferences,
+                    dispatcher,
+                )
+            store.put("restored", restored)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                restored.uiState.collect()
+            }
+            runCurrent()
+            val options = restored.uiState.value.options
+            assertEquals(LibraryBrowse.Series, options.browse)
+            assertEquals("red-rising", options.seriesKey)
+            assertEquals("Red Rising", options.seriesName)
+            assertEquals(LibraryViewMode.List, options.viewMode)
+            assertEquals(LibrarySort.Series, options.sort)
+            assertEquals(false, options.searching)
+            assertEquals(0, source.refreshes)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun failedPreferenceWriteIsVisibleAndLaterChoiceCanSave() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val store = ViewModelStore()
+        try {
+            val preferences = TestUserPreferencesRepository()
+            val viewModel =
+                LibraryViewModel(
+                    CachedBooks(),
+                    SavedStateHandle(),
+                    TestReadingOpenRepository(),
+                    preferences,
+                    dispatcher,
+                )
+            store.put("library", viewModel)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.uiState.collect()
+            }
+            runCurrent()
+            preferences.failure = IOException("Disk full")
+            viewModel.browse(LibraryBrowse.Series)
+            runCurrent()
+            assertTrue(viewModel.uiState.value.preferencesSaveFailed)
+            assertEquals("Books", preferences.libraryBrowsing.value.browse)
+            assertEquals(LibraryBrowse.Series, viewModel.uiState.value.options.browse)
+            preferences.failure = null
+            viewModel.toggleView()
+            runCurrent()
+            assertEquals(false, viewModel.uiState.value.preferencesSaveFailed)
+            assertEquals("Series", preferences.libraryBrowsing.value.browse)
+        } finally {
+            store.clear()
+            runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun delayedPreferencesDoNotReplaceNewUserSelection() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val store = ViewModelStore()
+        try {
+            val delayed = MutableSharedFlow<LibraryBrowsingPreferences>()
+            val backing = TestUserPreferencesRepository()
+            val preferences = object : UserPreferencesRepository by backing {
+                override val libraryBrowsing = delayed
+            }
+            val viewModel =
+                LibraryViewModel(
+                    CachedBooks(),
+                    SavedStateHandle(),
+                    TestReadingOpenRepository(),
+                    preferences,
+                    dispatcher,
+                )
+            store.put("library", viewModel)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.uiState.collect()
+            }
+            runCurrent()
+            viewModel.browse(LibraryBrowse.Series)
+            delayed.emit(LibraryBrowsingPreferences(browse = "Authors"))
+            runCurrent()
+            assertEquals(LibraryBrowse.Series, viewModel.uiState.value.options.browse)
+            assertEquals("Series", backing.libraryBrowsing.value.browse)
         } finally {
             store.clear()
             runCurrent()

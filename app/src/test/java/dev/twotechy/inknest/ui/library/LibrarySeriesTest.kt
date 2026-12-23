@@ -78,6 +78,20 @@ class LibrarySeriesTest {
         assertTrue(state.seriesIndex)
         assertEquals(1, state.series.single().count)
         assertEquals(listOf(first), state.books)
+        assertEquals(listOf(first.coverUri), state.series.single().coverUris)
+    }
+
+    @Test fun coverPreviewsUseSeriesOrderAndAreBounded() {
+        val books = listOf(
+            book("four", index = 4.0).copy(coverUri = "four"),
+            book("two", index = 2.0),
+            book("one", index = 1.0).copy(coverUri = "one"),
+            book("three", index = 3.0).copy(coverUri = "three"),
+        )
+        val series = librarySeries(books).single()
+        assertEquals(4, series.count)
+        assertEquals(listOf("one", null, "three"), series.coverUris)
+        assertEquals(series.coverUris, librarySeries(books.reversed()).single().coverUris)
     }
 
     @Test fun selectedMissingSeriesRemainsEmptyAndNoSeriesIsSelectable() {

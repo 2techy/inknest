@@ -372,4 +372,5 @@
     <string name="library_back_series">Back to series</string>
     <string name="library_sort_series">Series order</string>
     <string name="library_series_position">%1$s · %2$s</string>
+    <string name="library_preferences_error">Unable to restore or save the library view. Your current choice may not survive a restart.</string>
 </resources>
