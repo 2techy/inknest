@@ -1,0 +1,1 @@
+Add offline icon packs and per-app icon choices, customizable app grid settings, and direct access to InkNest Settings from Apps.

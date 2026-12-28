@@ -13,6 +13,7 @@ import dev.twotechy.inknest.model.AppUpdateError
 import dev.twotechy.inknest.model.UpdateDownloadStage
 import dev.twotechy.inknest.model.UpdateSnapshot
 import dev.twotechy.inknest.platform.updates.AppUpdateFiles
+import dev.twotechy.inknest.ui.settings.ReleaseNotesParser
 import dev.twotechy.inknest.ui.settings.SettingsViewModel
 import java.io.File
 import java.io.IOException
@@ -26,6 +27,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -42,23 +44,35 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppUpdateRepositoryTest {
-    @Test fun settingsEntryChecksWhenUncachedButWaitsForSavedResultsBeforeDeciding() = runTest {
+    @Test fun automaticChecksAreOffWhenNoPreferenceWasSaved() = runTest {
+        val fixture = fixture(store = FakeUpdateStore())
+        backgroundScope.launch { fixture.repository.runForeground() }
+        runCurrent()
+        assertFalse(fixture.repository.state.value.snapshot.automatic)
+        assertEquals(0, fixture.source.calls)
+        fixture.repository.check()
+        runCurrent()
+        assertEquals(1, fixture.source.calls)
+    }
+
+    @Test fun settingsShowSavedResultsAndWaitForManualCheckWhenAutomaticChecksAreOff() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val models = ViewModelStore()
         try {
-            val fresh = fixture(automaticAllowed = false)
+            val fresh = fixture(store = FakeUpdateStore())
             val first = SettingsViewModel(
                 TestUserPreferencesRepository(),
                 UnconnectedSourceSettingsRepository(),
                 AcknowledgementsRepository { "" },
                 SavedStateHandle(),
                 updates = fresh.repository,
+                notesParser = ReleaseNotesParser(StandardTestDispatcher(testScheduler)),
             )
             models.put("first", first)
-            first.openUpdates()
-            runCurrent()
-            assertEquals(1, fresh.source.calls)
-            first.openUpdates()
+            val initial = first.uiState.first { it.appUpdate.loaded }
+            assertNull(initial.appUpdate.snapshot.release)
+            assertEquals(0, fresh.source.calls)
+            first.checkForUpdates()
             runCurrent()
             assertEquals(1, fresh.source.calls)
 
@@ -72,14 +86,16 @@ class AppUpdateRepositoryTest {
                 AcknowledgementsRepository { "" },
                 SavedStateHandle(),
                 updates = saved.repository,
+                notesParser = ReleaseNotesParser(StandardTestDispatcher(testScheduler)),
             )
             models.put("cached", cached)
             // The repository has not emitted its first persisted snapshot yet.
-            cached.openUpdates()
-            runCurrent()
+            val restored = cached.uiState.first { it.appUpdate.loaded }
+            assertEquals(RELEASE, restored.appUpdate.snapshot.release)
             assertEquals(0, saved.source.calls)
         } finally {
             models.clear()
+            runCurrent()
             Dispatchers.resetMain()
         }
     }
@@ -281,7 +297,7 @@ class AppUpdateRepositoryTest {
     }
 
     private fun TestScope.fixture(
-        store: FakeUpdateStore = FakeUpdateStore(),
+        store: FakeUpdateStore = FakeUpdateStore(UpdateSnapshot(automatic = true)),
         version: String = "2026.10.0",
         automaticAllowed: Boolean = true,
     ): Fixture {

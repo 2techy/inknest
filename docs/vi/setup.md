@@ -59,9 +59,9 @@ InkNest hỗ trợ ngoại tuyến các biểu tượng tĩnh từ gói tương 
 
 ## Cập nhật ứng dụng
 
-Mở Cài đặt → Giới thiệu → Cập nhật ứng dụng. Nếu chưa lưu kết quả thành công, trang sẽ kiểm tra; nếu có thì giữ kết quả đó. Bản release chính thức có thể tự kiểm tra tối đa mỗi 24 giờ khi InkNest mở; có thể tắt. Kiểm tra/tải cần mạng; đọc và trình khởi chạy vẫn dùng ngoại tuyến.
+Mở Cài đặt → Giới thiệu → Cập nhật ứng dụng để xem kết quả đã lưu gần nhất. Mặc định, InkNest tắt kiểm tra tự động. Khi nâng cấp, ứng dụng giữ tùy chọn đã lưu. Trong bản phát hành, bật **Tự kiểm tra cập nhật** để kiểm tra tối đa một lần mỗi 24 giờ khi InkNest đang mở. Kiểm tra và tải bản cập nhật cần mạng. Các tính năng đọc và trình khởi chạy vẫn hoạt động ngoại tuyến.
 
-1. Chọn **Kiểm tra cập nhật**, rồi **Tải bản cập nhật** khi có. Mở **Có gì mới** để đọc ghi chú; liên kết mở bằng trình duyệt.
+1. Chọn **Kiểm tra cập nhật**, rồi **Tải bản cập nhật** khi có. Chọn **Tải APK** để tải trực tiếp từ GitHub và bỏ qua các bước kiểm tra của IzzyOnDroid, hoặc **Hủy** để cập nhật qua kho ứng dụng. Mở **Có gì mới** để đọc ghi chú. Liên kết mở trong trình duyệt.
 2. Giữ InkNest mở đến khi chuẩn bị xong. Rời ứng dụng hủy lượt tải dở; nút **Hủy** cũng dừng tải.
 3. Chọn **Cài đặt bản cập nhật**. Nếu Android yêu cầu quyền cài từ InkNest, cấp quyền, quay lại và chọn Cài đặt lần nữa. Xác nhận trong trình cài Android.
 
