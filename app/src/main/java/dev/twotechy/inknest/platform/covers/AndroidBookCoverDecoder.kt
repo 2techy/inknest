@@ -15,7 +15,11 @@ internal class AndroidBookCoverDecoder(private val directory: File) : BookCoverD
             null
         } else {
             val file = uri.path?.let(::File)?.canonicalFile
-            if (file?.parentFile == directory.canonicalFile) decode(file, request) else null
+            if (file != null && file.parentFile == directory.canonicalFile) {
+                decode(file, request)
+            } else {
+                null
+            }
         }
     } catch (_: IOException) {
         null
