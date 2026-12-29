@@ -1,0 +1,1 @@
+Thêm bộ biểu tượng ngoại tuyến và tùy chọn biểu tượng riêng cho từng ứng dụng, cài đặt lưới ứng dụng tùy chỉnh và lối mở nhanh Cài đặt InkNest trong mục Ứng dụng.

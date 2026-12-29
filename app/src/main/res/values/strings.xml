@@ -333,6 +333,9 @@
     <string name="updates_not_checked">Check for a new version of InkNest</string>
     <string name="updates_last_checked">Last checked: %1$s</string>
     <string name="updates_download">Download update</string>
+    <string name="updates_download_confirmation_title">Download APK from GitHub?</string>
+    <string name="updates_download_confirmation_message">Downloading directly from GitHub bypasses checks by IzzyOnDroid. You can cancel to update through your app store.</string>
+    <string name="updates_download_confirmation_accept">Download APK</string>
     <string name="updates_install">Install update</string>
     <string name="updates_progress">Downloading: %1$d%%</string>
     <string name="updates_verifying">Preparing update…</string>

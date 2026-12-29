@@ -36,6 +36,12 @@ assets together. Updater checks are optional and do not affect offline launcher/
 
 The workflow runs only from `master` and builds the commit selected at dispatch. Commits merged during a run are included in a subsequent run. Release runs share a concurrency group; the active run is allowed to finish.
 
+## IzzyOnDroid
+
+Keep the [Fastlane listing](../../fastlane/metadata/android/en-US/) and [Vietnamese translation](../../fastlane/metadata/android/vi/) in sync. Name each changelog `changelogs/<versionCode>.txt` using the APK’s Android version code.
+
+For the first submission, check the [inclusion criteria](https://izzyondroid.org/docs/general/AppInclusionPolicy/). Once the signed release and listing are public, request inclusion on [Codeberg](https://codeberg.org/IzzyOnDroid/repodata/issues).
+
 ## Versioning
 
 Release versions use **`YYYY.M.PATCH`**, for example `2026.11.0`.
