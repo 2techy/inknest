@@ -111,7 +111,6 @@ private fun SettingsPageEffects(
     SourceFolderSelection(pendingFolder, viewModel::acceptFolder, viewModel::dismissFolder, page)
     LaunchedEffect(page) {
         page.license?.let(viewModel::loadAcknowledgements)
-        if (page == SettingsPage.Updates) viewModel.openUpdates()
     }
 }
 

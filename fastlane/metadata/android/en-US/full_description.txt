@@ -1,0 +1,5 @@
+<p>Pick up your e-reader and the book you were reading last night is right there on your home screen. Tap Continue to open KOReader right where you left off.</p>
+
+<p>Just below the book, a small calendar fills in as you read. A few minutes over coffee leave a light square. An evening lost in a novel leaves a darker one. By the end of the month, you can see how reading fits into your days.</p>
+
+<p>InkNest is an Android home screen designed for E-Ink. Install KOReader separately and choose which folders to share with InkNest. Your books and reading history stay on your device. You can read offline without an account.</p>

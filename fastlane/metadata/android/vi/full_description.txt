@@ -1,0 +1,5 @@
+<p>InkNest biến màn hình chính của máy đọc sách Android thành một góc đọc riêng. Mỗi lần mở máy, bạn sẽ thấy ngay bìa cuốn sách đang đọc dở và trang mình đã dừng lại. Chạm vào “Đọc tiếp” để mở lại cuốn sách trong KOReader.</p>
+
+<p>Ngay dưới bìa sách là một tấm lịch nhỏ. Vài phút đọc bên tách cà phê sáng để lại một ô màu nhạt. Một buổi tối mải mê với cuốn tiểu thuyết thì ô màu đậm hơn. Cứ thế, từng ô nhỏ ghi lại nhịp đọc của bạn qua mỗi tháng.</p>
+
+<p>InkNest được thiết kế cho màn hình E-Ink và hoạt động ngoại tuyến. Bạn cài KOReader riêng rồi chọn các thư mục muốn kết nối. Sách và lịch sử đọc được lưu trên máy, không cần tài khoản.</p>
