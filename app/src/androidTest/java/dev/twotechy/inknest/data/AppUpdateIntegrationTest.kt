@@ -76,6 +76,9 @@ class AppUpdateIntegrationTest {
             val pins = stringPreferencesKey("pinned_component_ids")
             dataStore.edit { it[pins] = "reader/Activity" }
             val store = DataStoreAppUpdateStore(dataStore)
+            assertFalse(store.snapshots.first().automatic)
+            store.update { it.copy(automatic = true) }
+            assertTrue(store.snapshots.first().automatic)
             val saved = UpdateSnapshot(
                 automatic = false,
                 attemptedAt = 123,
