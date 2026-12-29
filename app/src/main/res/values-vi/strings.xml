@@ -325,6 +325,9 @@
     <string name="updates_not_checked">Kiểm tra phiên bản InkNest mới</string>
     <string name="updates_last_checked">Kiểm tra gần nhất: %1$s</string>
     <string name="updates_download">Tải bản cập nhật</string>
+    <string name="updates_download_confirmation_title">Tải APK từ GitHub?</string>
+    <string name="updates_download_confirmation_message">Tải trực tiếp từ GitHub sẽ bỏ qua các bước kiểm tra của IzzyOnDroid. Bạn có thể hủy để cập nhật qua kho ứng dụng.</string>
+    <string name="updates_download_confirmation_accept">Tải APK</string>
     <string name="updates_install">Cài đặt bản cập nhật</string>
     <string name="updates_progress">Đang tải: %1$d%%</string>
     <string name="updates_verifying">Đang chuẩn bị cập nhật…</string>

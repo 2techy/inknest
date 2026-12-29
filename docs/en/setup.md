@@ -59,9 +59,9 @@ InkNest supports static icons from compatible ADW/Nova-style packs offline. With
 
 ## App updates
 
-Open Settings → About → App updates. Without a saved successful result, opening the page checks for updates; otherwise it retains that result. Official release builds can check automatically at most every 24 hours while InkNest is open; this is optional. Checking/downloading needs internet; reading and launcher features work offline.
+Open Settings → About → App updates to see the last saved result. Automatic checks are off by default. Upgrades keep the saved setting. In release builds, turn on **Automatically check for updates** to check at most once every 24 hours while InkNest is open. Checking and downloading require internet access. Reading and launcher features work offline.
 
-1. Choose **Check for updates**, then **Download update** when available. Expand **What’s new** to read release notes; links open in your browser.
+1. Choose **Check for updates**, then **Download update** when available. Choose **Download APK** to download directly from GitHub, bypassing checks by IzzyOnDroid, or **Cancel** to use your store. Expand **What’s new** to read release notes. Links open in your browser.
 2. Keep InkNest open until preparation finishes. Leaving cancels an unfinished download; **Cancel** also stops it.
 3. Choose **Install update**. If Android requests permission to install from InkNest, grant it, return and choose Install again. Confirm installation in Android.
 

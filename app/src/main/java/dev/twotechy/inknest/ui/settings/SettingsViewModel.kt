@@ -24,7 +24,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -112,13 +111,6 @@ internal class SettingsViewModel(
 
     fun checkForUpdates() {
         viewModelScope.launch { updates?.check() }
-    }
-    fun openUpdates() {
-        viewModelScope.launch {
-            val repository = updates ?: return@launch
-            val snapshot = repository.state.first { it.loaded }.snapshot
-            if (snapshot.checkedAt == null) repository.check()
-        }
     }
     fun setAutomaticUpdates(enabled: Boolean) {
         viewModelScope.launch { updates?.setAutomatic(enabled) }
