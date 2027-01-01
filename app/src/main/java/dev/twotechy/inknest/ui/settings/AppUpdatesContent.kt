@@ -27,8 +27,6 @@ import dev.twotechy.inknest.model.AppRelease
 import dev.twotechy.inknest.model.AppUpdateError
 import dev.twotechy.inknest.model.AppUpdateState
 import dev.twotechy.inknest.model.UpdateDownloadStage
-import dev.twotechy.inknest.ui.components.ConfirmationDialog
-import dev.twotechy.inknest.ui.components.ConfirmationPrompt
 import dev.twotechy.inknest.ui.theme.InkBorder
 import dev.twotechy.inknest.ui.theme.InkLayoutTokens
 import dev.twotechy.inknest.ui.theme.InkRadius
@@ -41,11 +39,8 @@ internal fun AppUpdatesContent(
     notes: ReleaseNotesDocument,
     actions: UpdateSettingsActions,
 ) {
-    var confirmDownload by rememberSaveable(state.snapshot.release?.version) {
-        mutableStateOf(false)
-    }
     Column(verticalArrangement = Arrangement.spacedBy(InkSettingsTokens.sectionGap)) {
-        UpdateVersionSection(state, actions.copy(download = { confirmDownload = true }))
+        UpdateVersionSection(state, actions)
         Column {
             state.snapshot.release?.let { release ->
                 ReleaseNotes(release, notes, actions.openLink)
@@ -66,20 +61,6 @@ internal fun AppUpdatesContent(
                 )
             }
         }
-    }
-    if (confirmDownload && updatePrimaryAction(state) == UpdatePrimaryAction.Download) {
-        ConfirmationDialog(
-            prompt = ConfirmationPrompt(
-                title = stringResource(R.string.updates_download_confirmation_title),
-                message = stringResource(R.string.updates_download_confirmation_message),
-                confirmLabel = stringResource(R.string.updates_download_confirmation_accept),
-            ),
-            onConfirm = {
-                confirmDownload = false
-                actions.download()
-            },
-            onDismiss = { confirmDownload = false },
-        )
     }
 }
 

@@ -119,7 +119,7 @@ class AppUpdatesContentTest {
         assertFalse(hasText("development build"))
         assertFalse(hasText(context.getString(R.string.updates_current)))
         assertFalse(hasText(context.getString(R.string.updates_automatic)))
-        clickDownload()
+        click(context.getString(R.string.updates_download))
         assertEquals(1, downloads.get())
         assertEquals(0, websites.get())
         change(AppUpdateState(loaded = true, error = AppUpdateError.Check))
@@ -142,7 +142,7 @@ class AppUpdatesContentTest {
         awaitText(context.getString(R.string.updates_download))
         assertFalse(hasText(context.getString(R.string.check_for_updates)))
         assertFalse(hasText("Highlights"))
-        clickDownload()
+        click(context.getString(R.string.updates_download))
         assertEquals(1, downloads.get())
         click(context.getString(R.string.updates_release_notes))
         awaitText("Highlights")
@@ -200,7 +200,7 @@ class AppUpdatesContentTest {
             instrumentation.runOnMainSync { layoutDirection.value = LayoutDirection.Ltr }
             instrumentation.waitForIdleSync()
             reveal(context.getString(R.string.updates_download))
-            clickDownload()
+            click(context.getString(R.string.updates_download))
             assertEquals(index + 1, downloads.get())
             assertFalse(hasText(context.getString(R.string.check_for_updates)))
         }
@@ -256,18 +256,6 @@ class AppUpdatesContentTest {
         while (!node.isClickable) node = checkNotNull(node.parent)
         assertTrue(node.performAction(AccessibilityNodeInfo.ACTION_CLICK))
         instrumentation.waitForIdleSync()
-    }
-
-    private fun clickDownload() {
-        val before = downloads.get()
-        click(context.getString(R.string.updates_download))
-        awaitText(context.getString(R.string.updates_download_confirmation_message))
-        click(context.getString(R.string.cancel))
-        assertEquals(before, downloads.get())
-        click(context.getString(R.string.updates_download))
-        awaitText(context.getString(R.string.updates_download_confirmation_message))
-        click(context.getString(R.string.updates_download_confirmation_accept))
-        assertEquals(before + 1, downloads.get())
     }
 
     private fun clickInlineLink(label: String) {

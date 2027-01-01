@@ -44,8 +44,8 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppUpdateRepositoryTest {
-    @Test fun automaticChecksAreOffWhenNoPreferenceWasSaved() = runTest {
-        val fixture = fixture(store = FakeUpdateStore())
+    @Test fun savedOptOutSkipsForegroundChecksButAllowsManualChecks() = runTest {
+        val fixture = fixture(store = FakeUpdateStore(UpdateSnapshot(automatic = false)))
         backgroundScope.launch { fixture.repository.runForeground() }
         runCurrent()
         assertFalse(fixture.repository.state.value.snapshot.automatic)
@@ -59,7 +59,7 @@ class AppUpdateRepositoryTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val models = ViewModelStore()
         try {
-            val fresh = fixture(store = FakeUpdateStore())
+            val fresh = fixture(store = FakeUpdateStore(UpdateSnapshot(automatic = false)))
             val first = SettingsViewModel(
                 TestUserPreferencesRepository(),
                 UnconnectedSourceSettingsRepository(),
@@ -100,7 +100,7 @@ class AppUpdateRepositoryTest {
         }
     }
 
-    @Test fun automaticChecksOncePerDayAcrossForegroundSessionsAndCanBeDisabled() = runTest {
+    @Test fun defaultChecksRunDailyAcrossForegroundSessionsAndCanBeDisabled() = runTest {
         val fixture = fixture()
         var foreground = backgroundScope.launch { fixture.repository.runForeground() }
         runCurrent()
@@ -297,7 +297,7 @@ class AppUpdateRepositoryTest {
     }
 
     private fun TestScope.fixture(
-        store: FakeUpdateStore = FakeUpdateStore(UpdateSnapshot(automatic = true)),
+        store: FakeUpdateStore = FakeUpdateStore(),
         version: String = "2026.10.0",
         automaticAllowed: Boolean = true,
     ): Fixture {
