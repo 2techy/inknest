@@ -1,94 +1,90 @@
-# 📖 InkNest
+<div align="center">
 
-![InkNest — Your reading starts here.](docs/assets/banner.png)
+<img src="docs/assets/inknest.svg" width="80" height="80" alt="">
 
-[![Latest release](https://img.shields.io/github/v/release/2techy/inknest?style=flat&logo=github&color=333333)](https://github.com/2techy/inknest/releases/latest)
+# InkNest
+
+**An offline Android launcher for E-Ink readers**
+
+Pick up where you left off in KOReader, right from your Home screen.
+
+[![Latest release](https://img.shields.io/github/v/release/2techy/inknest?label=InkNest&color=385A78)](https://github.com/2techy/inknest/releases/latest)
+[![Android 8.0 or later](https://img.shields.io/badge/Android-8.0%2B-385A78)](docs/en/setup.md)
 [![CI](https://github.com/2techy/inknest/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/2techy/inknest/actions/workflows/ci.yml)
-[![Android 8.0 or later](https://img.shields.io/badge/Android-8.0%2B-333333?style=flat&logo=android&logoColor=3DDC84)](docs/en/setup.md)
-[![MIT license](https://img.shields.io/badge/License-MIT-333333?style=flat)](LICENSE)
+[![MIT license](https://img.shields.io/badge/License-MIT-385A78)](LICENSE)
 
-InkNest is an offline Android launcher built around reading on E-Ink devices. Bring your KOReader library, reading progress and favorite apps together on one Home screen.
+[**Download APK**](https://github.com/2techy/inknest/releases/latest) · [Get started](docs/en/setup.md) · [Documentation](docs/en/README.md) · [Tiếng Việt](docs/vi/README.md)
 
-[Download](https://github.com/2techy/inknest/releases/latest) · [Get started](docs/en/setup.md) · [Documentation](docs/en/README.md) · [Contributing](CONTRIBUTING.md) · [Tiếng Việt](docs/vi/README.md)
+</div>
 
-## ✨ Features
-
-- **Your reading at a glance.** A clock, current book, progress and reading activity on Home.
-- **One library, multiple folders.** Browse covers or lists, search by title or author, filter and sort, then open books in KOReader.
-- **Reading statistics.** Track time, recorded pages, daily averages and streaks with charts and an activity calendar.
-- **Everyday launcher essentials.** Find and launch installed apps, pin favorites and choose InkNest as your default Home app.
-- **Designed for E-Ink.** Grayscale for black-and-white screens or ink-blue accents and original-color icons/covers for color E-Ink, both with static transitions.
-- **English and Vietnamese.** Switch languages in the app, with both available offline.
-
-## 🖼️ Screenshots
-
-| Home | Library | Statistics |
-| --- | --- | --- |
-| <img src="docs/assets/screenshots/home.png" alt="Home with current reading, activity calendar and quick access to pinned apps" width="260"> | <img src="docs/assets/screenshots/library.png" alt="Library grid with sample book covers, authors and reading progress" width="260"> | <img src="docs/assets/screenshots/statistics.png" alt="Reading time, monthly trend and activity calendar" width="260"> |
+<p align="center">
+  <a href="docs/assets/screenshots/home.png"><img src="docs/assets/screenshots/home.png" width="31%" alt="Home with the current book, reading calendar and pinned apps"></a>
+  &nbsp;
+  <a href="docs/assets/screenshots/library.png"><img src="docs/assets/screenshots/library.png" width="31%" alt="Library with book covers, authors and reading progress"></a>
+  &nbsp;
+  <a href="docs/assets/screenshots/statistics.png"><img src="docs/assets/screenshots/statistics.png" width="31%" alt="Statistics with reading time, monthly trends and an activity calendar"></a>
+</p>
 
 <details>
-<summary>More screenshots</summary>
+<summary>See apps, book and day details, settings and updates</summary>
 
-| Apps | Book details | Day details |
-| --- | --- | --- |
-| <img src="docs/assets/screenshots/apps.png" alt="Pinned apps and installed apps in a grayscale grid" width="260"> | <img src="docs/assets/screenshots/book-details.png" alt="Book cover, progress, reading statistics and daily reading history for Walden" width="260"> | <img src="docs/assets/screenshots/day-details.png" alt="Reading time, recorded pages and linked books for a selected day" width="260"> |
+<p align="center">
+  <a href="docs/assets/screenshots/apps.png"><img src="docs/assets/screenshots/apps.png" width="31%" alt="Pinned and installed apps"></a>
+  &nbsp;
+  <a href="docs/assets/screenshots/book-details.png"><img src="docs/assets/screenshots/book-details.png" width="31%" alt="Reading progress and history for Walden"></a>
+  &nbsp;
+  <a href="docs/assets/screenshots/day-details.png"><img src="docs/assets/screenshots/day-details.png" width="31%" alt="Books, pages and time recorded on a selected day"></a>
+</p>
 
-| Settings | App updates |
-| --- | --- |
-| <img src="docs/assets/screenshots/settings.png" alt="Settings for reading data, appearance, launcher and About" width="260"> | <img src="docs/assets/screenshots/app-updates.png" alt="App updates with current and latest versions, download details and release notes" width="260"> |
+<p align="center">
+  <a href="docs/assets/screenshots/settings.png"><img src="docs/assets/screenshots/settings.png" width="31%" alt="Reading, appearance and launcher settings"></a>
+  &nbsp;
+  <a href="docs/assets/screenshots/app-updates.png"><img src="docs/assets/screenshots/app-updates.png" width="31%" alt="App updates and release notes"></a>
+</p>
 
 </details>
 
-Screenshots captured on an Android 14 emulator in grayscale with synthetic reading data and sample covers.
+<sub>Captured in grayscale on an Android 14 emulator with sample covers and synthetic reading data.</sub>
 
-## 🚀 Getting started
+## Make it your Home screen
 
-InkNest requires **Android 8.0 or later (API 26)**. Install KOReader separately to connect your reading data; apps and pinned shortcuts also work on their own.
+**Pick up where you left off.** Home shows your current book and progress alongside a clock, reading activity and pinned apps. Tap the book to continue in KOReader.
 
-1. Download the `InkNest-<version>.apk` asset from the [latest release](https://github.com/2techy/inknest/releases/latest) and install it. If prompted, allow installation from the app you used to open the APK.
-2. Open InkNest and choose a display mode. You can skip setup and return to it later.
-3. In **Settings → Reading & data**, select KOReader, its data folder and your book folders.
-4. Refresh your library. Optionally set InkNest as your default launcher in **Settings → Launcher**.
+**Find the next book.** Browse [your library](docs/en/library.md) by cover, author or series across multiple folders. Filter by reading status or open a series to see its books in reading order.
 
-The [setup guide](docs/en/setup.md) covers folder selection, permissions, app updates and switching back to your previous launcher.
+**Look back at your reading.** The [activity calendar](docs/en/statistics.md) shows when you read. Select a day to see which books you read, how long you read and how many pages KOReader recorded.
 
-## 🛠️ Build from source
+**Choose what fits your screen.** Grayscale keeps the interface, covers and icons monochrome. Color brings back the original artwork with ink-blue accents. Both modes use static transitions and support English and Vietnamese offline.
 
-Use **Java 21**, **Android SDK Platform 37** and the checked-in Gradle wrapper. From the repository root on Windows:
+## Getting started
 
-```powershell
-.\gradlew.bat :app:assembleDebug
-```
+You need **Android 8.0 or later**. You can use apps and pinned shortcuts right away. Install KOReader separately to open books and bring in your reading history.
 
-On macOS/Linux, use `bash ./gradlew :app:assembleDebug`. The APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Debug uses a separate application ID (`dev.twotechy.inknest.debug`) so it can be installed alongside release.
+1. Download `InkNest-<version>.apk` from [GitHub Releases](https://github.com/2techy/inknest/releases/latest) and install it.
+2. Open InkNest and choose **Grayscale** or **Color**. Choose **Skip setup** to explore first.
+3. Open a book in KOReader once. In InkNest, go to **Settings → Reading & data**, select KOReader and choose its data folder and your book folders.
+4. Refresh your library. To make InkNest your default Home app, go to **Settings → Launcher**.
 
-InkNest uses Kotlin, Jetpack Compose, Room, DataStore and manual dependency injection. See [development](docs/en/development.md) for SDK setup, installation and checks, or [architecture](docs/en/architecture.md) for the application structure.
+[Setup and permissions](docs/en/setup.md) · [Supported book formats](docs/en/library.md) · [Hướng dẫn cài đặt](docs/vi/setup.md)
 
-## 📚 Documentation
+### Compatibility
 
-| Guide | What it covers |
+InkNest reads KOReader data from primary internal storage through Android’s folder picker. InkNest never writes back to your books or KOReader data. SD cards, cloud providers, network sync and device-specific display refresh controls are currently unsupported.
+
+InkNest is in active development. Upgrades may rebuild the local reading cache, and compatibility across releases is not guaranteed. Development devices include the iReader Tango 2 and Samsung Galaxy S25 Ultra. Contrast and ghosting still need [testing on physical E-Ink displays](docs/en/reliability.md).
+
+## Build and contribute
+
+InkNest uses Kotlin, Jetpack Compose, Room and DataStore. To build the debug APK, install **JDK 21** and **Android SDK Platform 37**, then run the Gradle wrapper from the repository root.
+
+| Windows PowerShell | macOS / Linux |
 | --- | --- |
-| [Setup](docs/en/setup.md) | KOReader connection, folders, language and launcher settings |
-| [Library](docs/en/library.md) | Supported formats, browsing and opening books |
-| [Statistics](docs/en/statistics.md) | Reading metrics, page counting and calendars |
-| [Development](docs/en/development.md) | Toolchain, builds and verification |
-| [Contributing](docs/en/contributing.md) | Bug reports, proposals, pull requests and translations |
-| [All documentation](docs/en/README.md) | Architecture, design, source contracts, benchmarks and releases |
+| `.\gradlew.bat :app:assembleDebug` | `bash ./gradlew :app:assembleDebug` |
 
-The same guides are available in [Vietnamese](docs/vi/README.md).
+The APK is at `app/build/outputs/apk/debug/app-debug.apk`. The debug app uses `dev.twotechy.inknest.debug` so you can install it alongside the release app.
 
-## 🚧 Project status
+[Development guide](docs/en/development.md) · [Architecture](docs/en/architecture.md) · [Contributing](CONTRIBUTING.md) · [All guides](docs/en/README.md)
 
-Releases use calendar versions (`YYYY.M.PATCH`), with installable APKs and release notes available on [GitHub Releases](https://github.com/2techy/inknest/releases).
+---
 
-InkNest remains in active development. Reading-cache upgrades may rebuild local data; stable upgrade compatibility is not yet promised.
-
-Reading integration currently supports KOReader (`org.koreader.launcher`) and primary internal storage through Android's document picker. InkNest does not include a reader engine. SD/cloud providers, reader write-back, network synchronization and OEM display-refresh controls are outside the current implementation.
-
-Development targets are iReader Tango 2 and Samsung Galaxy S25 Ultra. E-Ink contrast, ghosting and reader compatibility require [physical-device verification](docs/en/reliability.md).
-
-## ⚖️ License
-
-Created by [2Techy](https://2techy.dev). Licensed under [MIT](LICENSE).
-
-Third-party components retain their own [licenses and notices](app/src/main/assets/licenses), also available in **Settings → About → Third-party licenses**.
+Created by [2Techy](https://2techy.dev) · [MIT license](LICENSE) · [Third-party notices](app/src/main/assets/licenses)
