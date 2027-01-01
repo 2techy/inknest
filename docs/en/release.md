@@ -49,11 +49,11 @@ Release versions use **`YYYY.M.PATCH`**, for example `2026.11.0`.
 | Year and month | UTC creation time of the workflow run |
 | PATCH | 0 if the month has no matching tags; otherwise the largest PATCH plus 1 |
 | Tag | `v<version>`, for example `v2026.11.0` |
-| Android version code | `1000000 + github.run_number` |
+| Android version code | `YYYYMMPPP`, with a two-digit month and three-digit patch. For example, `2027.1.2` maps to `202701002`. |
 
 Only tags matching `vYYYY.M.PATCH` contribute to PATCH calculation, including tags attached to drafts. A failed run that has not created a tag does not reserve a PATCH number.
 
-Publish in run-number order so Android version codes increase between distributed builds. Preserve the workflow's run-number sequence and offset; changing them requires checking the version codes already distributed. Codes above `2100000000` are rejected.
+Publish drafts in increasing version order. If patch `999` is already tagged, the workflow stops until the next UTC month. Releases through `2026.12.0` retain their original codes. For those releases, read the code from the APK.
 
 Local builds default to `versionName = "0.1.0-dev"` and `versionCode = 1`. Release builds supply Gradle properties `inknestVersionName` and `inknestVersionCode`. The built APK must match those values and package `dev.twotechy.inknest`. About displays `BuildConfig.VERSION_NAME`. See [development](development.md) for local build overrides.
 

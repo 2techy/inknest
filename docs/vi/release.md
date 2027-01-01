@@ -49,11 +49,11 @@ Phiên bản phát hành có dạng **`YYYY.M.PATCH`**, ví dụ `2026.11.0`.
 | Năm và tháng | Thời điểm tạo lần chạy workflow, tính theo UTC |
 | PATCH | 0 nếu tháng chưa có tag khớp; nếu có, lấy PATCH lớn nhất cộng một |
 | Tag | `v<version>`, ví dụ `v2026.11.0` |
-| Mã phiên bản Android | `1000000 + github.run_number` |
+| Mã phiên bản Android | `YYYYMMPPP`, với tháng gồm hai chữ số và số patch gồm ba chữ số. Ví dụ, `2027.1.2` có mã `202701002`. |
 
 Chỉ tag có dạng `vYYYY.M.PATCH` được tính khi xác định PATCH, kể cả tag gắn với bản nháp. Lần chạy lỗi trước khi tạo tag không giữ chỗ số PATCH.
 
-Xuất bản theo thứ tự số lần chạy (run number) để mã phiên bản Android luôn tăng giữa các bản phân phối. Giữ nguyên chuỗi số lần chạy và giá trị cộng thêm của workflow; nếu thay đổi, phải đối chiếu với mã phiên bản đã phân phối. Mã lớn hơn `2100000000` sẽ bị từ chối.
+Xuất bản các bản nháp theo thứ tự phiên bản tăng dần. Nếu đã có tag cho patch `999`, workflow sẽ dừng cho đến tháng tiếp theo theo giờ UTC. Các bản đã phát hành đến hết `2026.12.0` giữ nguyên mã cũ. Với các bản này, hãy đọc mã từ APK.
 
 Bản dựng cục bộ mặc định dùng `versionName = "0.1.0-dev"` và `versionCode = 1`. Khi biên dịch bản phát hành, workflow truyền các thuộc tính Gradle `inknestVersionName` và `inknestVersionCode`. APK phải có đúng các giá trị này và package `dev.twotechy.inknest`. Giới thiệu hiển thị `BuildConfig.VERSION_NAME`. Xem [phát triển](development.md) để truyền phiên bản khi biên dịch cục bộ.
 
