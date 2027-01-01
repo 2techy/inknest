@@ -36,6 +36,12 @@ asset cùng nhau. Kiểm tra cập nhật là tùy chọn, không ảnh hưởng
 
 Workflow chỉ chạy từ `master` và biên dịch commit được chọn khi bắt đầu lần chạy. Commit được hợp nhất trong lúc đó sẽ thuộc lần chạy sau. Các lần chạy phát hành dùng chung nhóm kiểm soát chạy đồng thời; lần đang chạy được phép hoàn tất.
 
+## IzzyOnDroid
+
+Cập nhật đồng bộ [thông tin Fastlane](../../fastlane/metadata/android/en-US/) và [bản dịch tiếng Việt](../../fastlane/metadata/android/vi/). Đặt tên tệp ghi chú mỗi phiên bản là `changelogs/<versionCode>.txt` theo mã phiên bản Android của APK.
+
+Khi gửi lần đầu, hãy xem [tiêu chí tiếp nhận](https://izzyondroid.org/docs/general/AppInclusionPolicy/). Sau khi công khai bản phát hành đã ký và thông tin ứng dụng, gửi đề nghị trên [Codeberg](https://codeberg.org/IzzyOnDroid/repodata/issues).
+
 ## Đánh phiên bản
 
 Phiên bản phát hành có dạng **`YYYY.M.PATCH`**, ví dụ `2026.11.0`.
