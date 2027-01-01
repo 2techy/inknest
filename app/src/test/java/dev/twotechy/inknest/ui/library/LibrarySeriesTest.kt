@@ -81,6 +81,28 @@ class LibrarySeriesTest {
         assertEquals(listOf(first.coverUri), state.series.single().coverUris)
     }
 
+    @Test fun seriesGroupsAreBuiltOnlyForTheIndexAndListModeSkipsPreviews() {
+        val books = listOf(book("one", index = 1.0), book("two", index = 2.0))
+        val catalog = LibraryCatalog(books, configured = true)
+
+        assertTrue(libraryUiState(catalog, LibraryOptions()).series.isEmpty())
+        val authors = libraryUiState(catalog, LibraryOptions(browse = LibraryBrowse.Authors))
+        assertTrue(authors.series.isEmpty())
+        val listIndex = libraryUiState(
+            catalog,
+            LibraryOptions(browse = LibraryBrowse.Series, viewMode = LibraryViewMode.List),
+        )
+        assertEquals(1, listIndex.series.size)
+        assertEquals(2, listIndex.series.single().count)
+        assertTrue(listIndex.series.single().coverUris.isEmpty())
+
+        val shelf = libraryUiState(
+            catalog,
+            LibraryOptions(browse = LibraryBrowse.Series, seriesKey = librarySeriesKey("Cycle")),
+        )
+        assertTrue(shelf.series.isEmpty())
+    }
+
     @Test fun coverPreviewsUseSeriesOrderAndAreBounded() {
         val books = listOf(
             book("four", index = 4.0).copy(coverUri = "four"),
@@ -92,6 +114,7 @@ class LibrarySeriesTest {
         assertEquals(4, series.count)
         assertEquals(listOf("one", null, "three"), series.coverUris)
         assertEquals(series.coverUris, librarySeries(books.reversed()).single().coverUris)
+        assertTrue(librarySeries(books, includeCoverPreviews = false).single().coverUris.isEmpty())
     }
 
     @Test fun selectedMissingSeriesRemainsEmptyAndNoSeriesIsSelectable() {

@@ -84,45 +84,48 @@ private fun LibraryBody(state: LibraryUiState, actions: LibraryActions) {
                 )
             }
             LibraryFilters(state.options.filter, state.totalCount, actions.filter)
-            state.options.shelfKey?.let {
-                Text(
-                    if (state.options.seriesKey != null) {
-                        state.options.seriesName ?: stringResource(R.string.library_no_series)
-                    } else {
-                        state.options.authorName ?: stringResource(R.string.library_unknown_author)
-                    },
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    pluralStringResource(
-                        R.plurals.library_author_count,
-                        state.books.size,
-                        state.books.size,
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+            if (state.options.shelfKey != null) LibraryShelfHeading(state)
 
-            if (!state.sync.running && state.sync.error != null) {
-                state.folders.filter { it.sync.error != null }.forEach { folder ->
-                    Text(
-                        stringResource(
-                            R.string.library_named_folder_error,
-                            sourceFolderLabel(folder.uri),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-            if (state.sync.skippedHistoryEntries > 0) {
-                Text(
-                    stringResource(R.string.library_skipped, state.sync.skippedHistoryEntries),
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
+            LibrarySyncWarnings(state)
             LibraryShelfEmptyState(state, actions)
         }
     }
+}
+
+@Composable
+private fun LibrarySyncWarnings(state: LibraryUiState) {
+    if (!state.sync.running && state.sync.error != null) {
+        state.folders.filter { it.sync.error != null }.forEach { folder ->
+            Text(
+                stringResource(
+                    R.string.library_named_folder_error,
+                    sourceFolderLabel(folder.uri),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+    }
+    if (state.sync.skippedHistoryEntries > 0) {
+        Text(
+            stringResource(R.string.library_skipped, state.sync.skippedHistoryEntries),
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+@Composable
+private fun LibraryShelfHeading(state: LibraryUiState) {
+    val options = state.options
+    val name = if (options.seriesKey != null) {
+        options.seriesName ?: stringResource(R.string.library_no_series)
+    } else {
+        options.authorName ?: stringResource(R.string.library_unknown_author)
+    }
+    Text(name, style = MaterialTheme.typography.titleMedium)
+    Text(
+        pluralStringResource(R.plurals.library_author_count, state.books.size, state.books.size),
+        style = MaterialTheme.typography.bodySmall,
+    )
 }
 
 @Composable
@@ -174,23 +177,14 @@ private fun LibraryStatePanel(title: Int, detail: Int, settings: (() -> Unit)? =
 
 @Composable
 private fun LibraryShelfEmptyState(state: LibraryUiState, actions: LibraryActions) {
-    if (state.books.isEmpty()) {
-        if (state.options.shelfKey !=
-            null
-        ) {
-            ActionButton(
-                stringResource(
-                    if (state.options.seriesKey !=
-                        null
-                    ) {
-                        R.string.library_back_series
-                    } else {
-                        R.string.library_back_authors
-                    },
-                ),
-                onClick = actions.backToAuthors,
-            )
+    if (state.books.isNotEmpty()) return
+    if (state.options.shelfKey != null) {
+        val label = if (state.options.seriesKey != null) {
+            R.string.library_back_series
+        } else {
+            R.string.library_back_authors
         }
-        LibraryEmptyState(state.totalCount > 0, actions)
+        ActionButton(stringResource(label), onClick = actions.backToAuthors)
     }
+    LibraryEmptyState(state.totalCount > 0, actions)
 }

@@ -119,6 +119,33 @@ class BookDetailsContentTest {
         return Rect().also(node::getBoundsInScreen)
     }
 
+    @Test fun seriesShelfShowsOnlyKnownVolumeNumbersAndKeepsSeriesElsewhere() {
+        val volume = book.copy(
+            title = "First Light",
+            series = "Atlas of Silence",
+            seriesIndex = 0.5,
+        )
+        val number = context.getString(R.string.library_volume, "0.5")
+        show(360f, 1.3f) {
+            LibraryListBook(volume, {}, {}, inSeries = true)
+        }
+        awaitText(number, true)
+        awaitText("Atlas of Silence", false)
+        show(360f, 1f) {
+            LibraryGridBook(volume.copy(seriesIndex = null), {}, {}, inSeries = true)
+        }
+        awaitText(volume.title, true)
+        awaitText(number, false)
+        awaitText("Atlas of Silence", false)
+        show(360f, 1f) {
+            LibraryGridBook(volume, {}, {})
+        }
+        awaitText(
+            context.getString(R.string.library_series_position, "Atlas of Silence", "0.5"),
+            true,
+        )
+    }
+
     @Test fun shelfCaptionsOmitStatusAndFinishedReplacesAnyPercentage() {
         val opened = AtomicInteger()
         for (progress in listOf(null, 42, 100)) {

@@ -32,26 +32,28 @@ internal class LibraryViewModel(
     private val queryDispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
     private val restoredKeys = savedState.keys().toSet()
-    private var browsingChanged = false
-    private var rememberBrowsing = true
+    private var browsingLoaded = false
+    private val changedBrowsingKeys = mutableSetOf<String>()
     private val browsingWrites = Channel<LibraryBrowsingPreferences>(Channel.CONFLATED)
     private val saveError = MutableStateFlow(false)
 
     init {
         viewModelScope.launch {
             val stored = preferences.libraryBrowsing.first()
-            if (!browsingChanged) {
-                for ((key, value) in mapOf(
-                    "libraryBrowse" to stored.browse,
-                    "libraryView" to stored.layout,
-                    "librarySort" to stored.sort,
-                    "libraryAuthor" to stored.authorKey,
-                    "libraryAuthorName" to stored.authorName,
-                    "librarySeries" to stored.seriesKey,
-                    "librarySeriesName" to stored.seriesName,
-                )) {
-                    if (key !in restoredKeys) savedState[key] = value
-                }
+            for ((key, value) in mapOf(
+                "libraryBrowse" to stored.browse,
+                "libraryView" to stored.layout,
+                "librarySort" to stored.sort,
+                "libraryAuthor" to stored.authorKey,
+                "libraryAuthorName" to stored.authorName,
+                "librarySeries" to stored.seriesKey,
+                "librarySeriesName" to stored.seriesName,
+            )) {
+                if (key !in restoredKeys && key !in changedBrowsingKeys) savedState[key] = value
+            }
+            browsingLoaded = true
+            if (changedBrowsingKeys.isNotEmpty()) {
+                enqueueBrowsingWrite()
             }
         }
         viewModelScope.launch {
@@ -66,9 +68,16 @@ internal class LibraryViewModel(
         }
     }
 
-    private fun persistBrowsing() {
-        browsingChanged = true
-        if (!rememberBrowsing) return
+    private fun updateBrowsing(vararg changes: Pair<String, String?>) {
+        for ((key, value) in changes) {
+            savedState[key] = value
+            if (!browsingLoaded) changedBrowsingKeys.add(key)
+        }
+        // Defer the first write until untouched fields have been restored.
+        if (browsingLoaded) enqueueBrowsingWrite()
+    }
+
+    private fun enqueueBrowsingWrite() {
         browsingWrites.trySend(
             LibraryBrowsingPreferences(
                 browse = savedState["libraryBrowse"] ?: LibraryBrowse.Books.name,
@@ -121,7 +130,14 @@ internal class LibraryViewModel(
         browsing,
         savedState.getStateFlow<String?>("librarySeries", null),
         savedState.getStateFlow<String?>("librarySeriesName", null),
-    ) { options, series, name -> options.copy(seriesKey = series, seriesName = name) }
+        savedState.getStateFlow("libraryHomeSearch", false),
+    ) { options, series, name, homeSearch ->
+        if (homeSearch) {
+            options.withoutShelf().copy(browse = LibraryBrowse.Books)
+        } else {
+            options.copy(seriesKey = series, seriesName = name)
+        }
+    }
     private val catalog = repository.catalog
     val uiState = combine(catalog, seriesBrowsing) { catalog, options -> catalog to options }
         .mapLatest { (catalog, options) ->
@@ -129,16 +145,13 @@ internal class LibraryViewModel(
                 catalog.folders.any { it.uri == uri }
             }
             val removed = selected != options.folderUri && !catalog.loading
-            if (removed) {
+            val scoped = options.copy(folderUri = selected)
+            val effective = if (removed) {
                 folder(null)
+                scoped.withoutShelf()
+            } else {
+                scoped
             }
-            val effective = options.copy(
-                folderUri = selected,
-                authorKey = if (removed) null else options.authorKey,
-                authorName = if (removed) null else options.authorName,
-                seriesKey = if (removed) null else options.seriesKey,
-                seriesName = if (removed) null else options.seriesName,
-            )
             withContext(queryDispatcher) {
                 libraryUiState(catalog, effective)
             }
@@ -147,15 +160,20 @@ internal class LibraryViewModel(
             state.copy(preferencesReadFailed = error != null)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryUiState())
 
+    private fun LibraryOptions.withoutShelf() = copy(
+        authorKey = null,
+        authorName = null,
+        seriesKey = null,
+        seriesName = null,
+    )
+
     fun startHomeSearch() {
-        rememberBrowsing = false
-        try {
-            clearFilters()
-            browse(LibraryBrowse.Books)
-            searching(true)
-        } finally {
-            rememberBrowsing = true
-        }
+        // Search across books without changing the saved shelf, even during a late read.
+        savedState["libraryHomeSearch"] = true
+        savedState["libraryFolder"] = null
+        savedState["libraryQuery"] = ""
+        filter(LibraryFilter.All)
+        searching(true)
     }
 
     fun query(value: String) {
@@ -165,49 +183,56 @@ internal class LibraryViewModel(
     }
     fun searching(value: Boolean) {
         savedState["librarySearching"] = value
-        if (!value) savedState["libraryQuery"] = ""
+        if (!value) {
+            savedState["libraryQuery"] = ""
+            savedState["libraryHomeSearch"] = false
+        }
     }
     fun filter(value: LibraryFilter) {
         savedState["libraryFilter"] = value.name
     }
     fun sort(value: LibrarySort) {
-        savedState["librarySort"] = value.name
-        persistBrowsing()
+        updateBrowsing("librarySort" to value.name)
     }
     fun toggleView() {
-        savedState["libraryView"] =
-            if (savedState.get<String>("libraryView") == LibraryViewMode.List.name) {
-                LibraryViewMode.Grid.name
-            } else {
-                LibraryViewMode.List.name
-            }
-        persistBrowsing()
+        val next = if (savedState.get<String>("libraryView") == LibraryViewMode.List.name) {
+            LibraryViewMode.Grid
+        } else {
+            LibraryViewMode.List
+        }
+        updateBrowsing("libraryView" to next.name)
     }
     fun folder(uri: String?) {
-        backToAuthors()
+        if (savedState.get<Boolean>("libraryHomeSearch") != true) backToAuthors()
         savedState["libraryFolder"] = uri
     }
     fun browse(value: LibraryBrowse) {
-        backToAuthors()
-        savedState["libraryBrowse"] = value.name
-        persistBrowsing()
+        savedState["libraryHomeSearch"] = false
+        updateBrowsing(
+            "libraryBrowse" to value.name,
+            "librarySeries" to null,
+            "librarySeriesName" to null,
+            "libraryAuthor" to null,
+            "libraryAuthorName" to null,
+        )
     }
     fun author(value: LibraryAuthor) {
-        savedState["libraryAuthorName"] = value.name
-        savedState["libraryAuthor"] = value.key
-        persistBrowsing()
+        updateBrowsing("libraryAuthorName" to value.name, "libraryAuthor" to value.key)
     }
     fun series(value: LibrarySeries) {
-        savedState["librarySeriesName"] = value.name
-        savedState["librarySeries"] = value.key
-        sort(LibrarySort.Series)
+        updateBrowsing(
+            "librarySeriesName" to value.name,
+            "librarySeries" to value.key,
+            "librarySort" to LibrarySort.Series.name,
+        )
     }
     fun backToAuthors() {
-        savedState["librarySeries"] = null
-        savedState["librarySeriesName"] = null
-        savedState["libraryAuthor"] = null
-        savedState["libraryAuthorName"] = null
-        persistBrowsing()
+        updateBrowsing(
+            "librarySeries" to null,
+            "librarySeriesName" to null,
+            "libraryAuthor" to null,
+            "libraryAuthorName" to null,
+        )
     }
     fun clearFilters() {
         folder(null)

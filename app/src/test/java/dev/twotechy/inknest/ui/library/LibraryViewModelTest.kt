@@ -141,26 +141,59 @@ class LibraryViewModelTest {
             runCurrent()
             assertTrue(restored.uiState.value.seriesIndex)
             restored.series(LibrarySeries(librarySeriesKey(null), null, 1))
+            assertEquals(0, source.refreshes)
+        } finally {
+            store.clear()
             runCurrent()
+            Dispatchers.resetMain()
+        }
+    }
+
+    @Test fun removedFolderClearsSelectionAndHomeSearchUsesTemporaryDefaults() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        Dispatchers.setMain(dispatcher)
+        val store = ViewModelStore()
+        try {
+            val source = CachedBooks()
+            val viewModel =
+                LibraryViewModel(
+                    source,
+                    SavedStateHandle(),
+                    TestReadingOpenRepository(),
+                    TestUserPreferencesRepository(),
+                    dispatcher,
+                )
+            store.put("library", viewModel)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                viewModel.uiState.collect()
+            }
+            runCurrent()
+            viewModel.folder("A")
+            viewModel.browse(LibraryBrowse.Series)
+            viewModel.series(LibrarySeries(librarySeriesKey(null), null, 1))
+            runCurrent()
+
             source.catalog.value = source.catalog.value.copy(
                 books = source.catalog.value.books.filter { it.id.path == "B" },
                 folders = source.catalog.value.folders.filter { it.uri == "B" },
             )
             runCurrent()
-            assertEquals(null, restored.uiState.value.options.folderUri)
-            assertEquals(null, restored.uiState.value.options.seriesKey)
-            assertEquals(listOf("B"), restored.uiState.value.books.map { it.id.path })
-            restored.startHomeSearch()
+            assertEquals(null, viewModel.uiState.value.options.folderUri)
+            assertEquals(null, viewModel.uiState.value.options.seriesKey)
+            assertEquals(listOf("B"), viewModel.uiState.value.books.map { it.id.path })
+
+            viewModel.startHomeSearch()
             runCurrent()
-            assertEquals(true, restored.uiState.value.options.searching)
-            assertEquals("", restored.uiState.value.options.query)
-            assertEquals(null, restored.uiState.value.options.folderUri)
-            assertEquals(null, restored.uiState.value.options.seriesKey)
-            assertEquals(null, restored.uiState.value.options.authorKey)
-            assertEquals(LibraryFilter.All, restored.uiState.value.options.filter)
-            assertEquals(LibraryBrowse.Books, restored.uiState.value.options.browse)
-            assertEquals(LibrarySort.Series, restored.uiState.value.options.sort)
-            assertEquals(LibraryViewMode.List, restored.uiState.value.options.viewMode)
+            val options = viewModel.uiState.value.options
+            assertEquals(true, options.searching)
+            assertEquals("", options.query)
+            assertEquals(null, options.folderUri)
+            assertEquals(null, options.seriesKey)
+            assertEquals(null, options.authorKey)
+            assertEquals(LibraryFilter.All, options.filter)
+            assertEquals(LibraryBrowse.Books, options.browse)
+            assertEquals(LibrarySort.Series, options.sort)
+            assertEquals(LibraryViewMode.Grid, options.viewMode)
             assertEquals(0, source.refreshes)
         } finally {
             store.clear()
@@ -185,6 +218,9 @@ class LibraryViewModelTest {
                     dispatcher,
                 )
             store.put("first", first)
+            backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+                first.uiState.collect()
+            }
             runCurrent()
             first.browse(LibraryBrowse.Series)
             first.series(LibrarySeries("red-rising", "Red Rising", 2))
@@ -192,8 +228,15 @@ class LibraryViewModelTest {
             runCurrent()
             val expected = preferences.libraryBrowsing.value
             first.startHomeSearch()
+            first.query("no matching book")
+            runCurrent()
+            assertEquals(LibraryBrowse.Books, first.uiState.value.options.browse)
+            assertEquals("no matching book", first.uiState.value.options.query)
+            assertTrue(first.uiState.value.books.isEmpty())
+            first.clearFilters()
             runCurrent()
             assertEquals(expected, preferences.libraryBrowsing.value)
+            assertEquals(expected.seriesKey, first.uiState.value.options.seriesKey)
             store.clear()
             val restored =
                 LibraryViewModel(
@@ -267,6 +310,12 @@ class LibraryViewModelTest {
         try {
             val delayed = MutableSharedFlow<LibraryBrowsingPreferences>()
             val backing = TestUserPreferencesRepository()
+            backing.libraryBrowsing.value =
+                LibraryBrowsingPreferences(
+                    browse = "Authors",
+                    layout = "List",
+                    sort = "Title",
+                )
             val preferences = object : UserPreferencesRepository by backing {
                 override val libraryBrowsing = delayed
             }
@@ -284,10 +333,16 @@ class LibraryViewModelTest {
             }
             runCurrent()
             viewModel.browse(LibraryBrowse.Series)
-            delayed.emit(LibraryBrowsingPreferences(browse = "Authors"))
+            runCurrent()
+            assertEquals("Authors", backing.libraryBrowsing.value.browse)
+            delayed.emit(backing.libraryBrowsing.value)
             runCurrent()
             assertEquals(LibraryBrowse.Series, viewModel.uiState.value.options.browse)
+            assertEquals(LibraryViewMode.List, viewModel.uiState.value.options.viewMode)
+            assertEquals(LibrarySort.Title, viewModel.uiState.value.options.sort)
             assertEquals("Series", backing.libraryBrowsing.value.browse)
+            assertEquals("List", backing.libraryBrowsing.value.layout)
+            assertEquals("Title", backing.libraryBrowsing.value.sort)
         } finally {
             store.clear()
             runCurrent()
