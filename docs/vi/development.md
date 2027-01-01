@@ -63,7 +63,7 @@ JVM repository test dùng Preferences `OkioStorage` trên đĩa với serializer
 
 ## GitHub Actions
 
-- [CI](../../.github/workflows/ci.yml): PR vào `master` (kể cả nháp), push vào `master` và chạy thủ công. Tự động bỏ qua thay đổi chỉ gồm `docs/**` và Markdown gốc. Bước `build` đầy đủ kiểm tra định dạng, JVM test/lint debug/release và biên dịch APK/Android test, không cần secret ký.
+- [CI](../../.github/workflows/ci.yml): PR vào `master` (kể cả nháp), push vào `master` và chạy thủ công. Nếu chỉ thay đổi `docs/**` và các tệp Markdown ở thư mục gốc, PR vẫn có kết quả kiểm tra `build` bắt buộc nhưng bỏ qua thiết lập Android và chạy Gradle. Khi push các thay đổi này, CI không chạy. Khi chạy thủ công, CI luôn chạy đầy đủ. Bước `build` đầy đủ kiểm tra định dạng, JVM test/lint debug/release và biên dịch APK/Android test, không cần secret ký.
 - CI dùng Ubuntu, Temurin 21 và `platforms;android-37.0`. Chỉ push `master` ghi Gradle cache. Báo cáo lỗi giữ một ngày; `upload_debug_apk` thủ công giữ APK debug một ngày, PR thường không tải APK lên.
 - [Android tests](../../.github/workflows/android-tests.yml): chạy thủ công Actions → Android tests → Run workflow, dùng Android 14/API 34 x86_64. Test nguồn thật/thu hồi quyền vẫn opt-in và được bỏ qua; báo cáo lỗi/logcat giữ một ngày. Không chứng nhận Android 8 hoặc E-Ink thật.
 - [Release](release.md) và [benchmark/profile](benchmarking.md) có quy trình riêng. Action được pin, token mặc định chỉ đọc. Retention repo mặc định bảy ngày; artifact workflow tải lên giữ một ngày.
