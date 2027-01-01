@@ -27,7 +27,7 @@ internal class DataStoreAppUpdateStore(private val store: DataStore<Preferences>
     }
 
     private fun decode(preferences: Preferences): UpdateSnapshot = UpdateSnapshot(
-        automatic = preferences[AUTOMATIC] ?: false,
+        automatic = preferences[AUTOMATIC] ?: true,
         attemptedAt = preferences[ATTEMPTED],
         checkedAt = preferences[CHECKED],
         retryAt = preferences[RETRY_AT],
