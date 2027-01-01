@@ -63,7 +63,7 @@ JVM repository tests use disk-backed Preferences `OkioStorage` with the real ser
 
 ## GitHub Actions
 
-- [CI](../../.github/workflows/ci.yml): PRs into `master` (including drafts), pushes to `master` and manual dispatch. Automatic runs skip changes limited to `docs/**` and root Markdown. The full `build` checks formatting, debug/release JVM tests/lint and APK/Android-test compilation, without signing secrets.
+- [CI](../../.github/workflows/ci.yml): PRs into `master` (including drafts), pushes to `master` and manual dispatch. For changes limited to `docs/**` and root Markdown files, PRs report the required `build` check without running Android setup or Gradle. Pushes skip CI for those changes. Manual runs always run the full build. The full `build` checks formatting, debug/release JVM tests/lint and APK/Android-test compilation, without signing secrets.
 - CI uses Ubuntu, Temurin 21 and `platforms;android-37.0`. Only pushes to `master` write Gradle cache. Failure reports last one day; manual `upload_debug_apk` retains a debug APK for one day, ordinary PRs upload none.
 - [Android tests](../../.github/workflows/android-tests.yml): manual Actions → Android tests → Run workflow, using Android 14/API 34 x86_64. Real-source/grant-revocation tests stay opt-in and skipped; failure reports/logcat last one day. This does not certify Android 8 or physical E-Ink.
 - [Release](release.md) and [benchmark/profile](benchmarking.md) workflows are separate. Actions are pinned, tokens read-only by default. Repository retention defaults to seven days; uploaded workflow artifacts last one day.
