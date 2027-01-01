@@ -10,4 +10,6 @@ internal data class BookEntity(
     val author: String? = null,
     val coverUri: String? = null,
     val description: String? = null,
+    val series: String? = null,
+    val seriesIndex: Double? = null,
 )

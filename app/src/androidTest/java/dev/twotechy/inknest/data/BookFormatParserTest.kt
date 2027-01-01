@@ -15,6 +15,40 @@ import org.junit.Test
 class BookFormatParserTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
+    @Test fun epubSeriesSurvivesArchiveAndNamespaceParsing() = runBlocking {
+        val file = File.createTempFile("series", ".epub", context.cacheDir)
+        try {
+            java.util.zip.ZipOutputStream(file.outputStream()).use { zip ->
+                val entries = mapOf(
+                    "META-INF/container.xml" to """
+                        <container><rootfiles><rootfile full-path="content.opf"/></rootfiles></container>
+                    """.trimIndent(),
+                    "content.opf" to """
+                        <package xmlns="http://www.idpf.org/2007/opf">
+                          <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+                            <dc:title>Second Book</dc:title><dc:creator>Writer</dc:creator>
+                            <meta property="belongs-to-collection" id="cycle">The Cycle</meta>
+                            <meta refines="#cycle" property="collection-type">series</meta>
+                            <meta refines="#cycle" property="group-position">2.5</meta>
+                          </metadata><manifest/>
+                        </package>
+                    """.trimIndent(),
+                )
+                entries.forEach { (path, xml) ->
+                    zip.putNextEntry(java.util.zip.ZipEntry(path))
+                    zip.write(xml.toByteArray())
+                    zip.closeEntry()
+                }
+            }
+            val result = BookFormatParser().read(file, "epub") {}
+            assertEquals("The Cycle", result.series)
+            assertEquals(2.5, result.seriesIndex)
+            assertEquals("Second Book", result.title)
+        } finally {
+            file.delete()
+        }
+    }
+
     @Test fun longFb2AnnotationRetainsItsBeginningWithoutArtwork() = runBlocking {
         val file = File.createTempFile("annotation", ".fb2", context.cacheDir)
         try {

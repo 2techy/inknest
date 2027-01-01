@@ -12,4 +12,6 @@ data class ReadingItem(
     val currentPage: Int? = null,
     val totalPages: Int? = null,
     val description: String? = null,
+    val series: String? = null,
+    val seriesIndex: Double? = null,
 )

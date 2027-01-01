@@ -5,10 +5,16 @@ import dev.twotechy.inknest.model.AppPreferences
 import dev.twotechy.inknest.model.AppVisibilityChange
 import dev.twotechy.inknest.model.DisplayMode
 import dev.twotechy.inknest.model.LauncherAppPreferences
+import dev.twotechy.inknest.model.LibraryBrowsingPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 
 internal class TestUserPreferencesRepository : UserPreferencesRepository {
+    override val libraryBrowsing = MutableStateFlow(LibraryBrowsingPreferences())
+    override suspend fun setLibraryBrowsing(value: LibraryBrowsingPreferences) {
+        failure?.let { throw it }
+        libraryBrowsing.value = value
+    }
     override val appPreferences = MutableStateFlow(AppPreferences())
     override val pinnedComponentIds = MutableStateFlow(listOf("reader/Activity"))
     override val launcherAppPreferences = pinnedComponentIds.map { LauncherAppPreferences(it) }

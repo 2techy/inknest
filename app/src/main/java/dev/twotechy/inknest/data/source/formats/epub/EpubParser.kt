@@ -48,7 +48,8 @@ internal class EpubParser {
         val description = metadata.descendants(
             "description",
         ).firstOrNull()?.let(::epubDescription)
-        BookMetadataProbeResult(title, author, cover, description)
+        val series = epubSeries(metadata)
+        BookMetadataProbeResult(title, author, cover, description, series?.first, series?.second)
     }
 
     private suspend fun readCover(

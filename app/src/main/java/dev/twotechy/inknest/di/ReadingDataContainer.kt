@@ -147,7 +147,15 @@ internal class ReadingDataContainer(
             libraryDao.book(source, tree, path)?.takeIf { it.fingerprint != null }
         }
         return saved?.let {
-            BookMetadata(it.fingerprint, it.title, it.author, it.coverUri, it.description)
+            BookMetadata(
+                it.fingerprint,
+                it.title,
+                it.author,
+                it.coverUri,
+                it.description,
+                it.series,
+                it.seriesIndex,
+            )
         }
             ?: cache.metadata(config, path)
     }

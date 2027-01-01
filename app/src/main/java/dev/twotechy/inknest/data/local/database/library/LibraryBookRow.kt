@@ -4,7 +4,7 @@ import androidx.room3.DatabaseView
 
 internal const val LIBRARY_BOOK_ROWS_SQL = """
     SELECT l.sourceId, l.folderKey, l.path, COALESCE(b.title, l.path) AS title,
-        b.author, b.coverUri, f.fingerprint, l.progress, l.status, b.description, f.checksum
+        b.author, b.coverUri, f.fingerprint, l.progress, l.status, b.description, b.series, b.seriesIndex, f.checksum
     FROM library_books l JOIN book_files f ON f.id=l.fileId JOIN books b ON b.id=f.bookId
 """
 
@@ -20,5 +20,7 @@ internal data class LibraryBookRow(
     val progress: Int? = null,
     val status: String = "Unknown",
     val description: String? = null,
+    val series: String? = null,
+    val seriesIndex: Double? = null,
     val checksum: String? = null,
 )

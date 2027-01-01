@@ -4,12 +4,16 @@ import dev.twotechy.inknest.model.AppPreferences
 import dev.twotechy.inknest.model.AppVisibilityChange
 import dev.twotechy.inknest.model.DisplayMode
 import dev.twotechy.inknest.model.LauncherAppPreferences
+import dev.twotechy.inknest.model.LibraryBrowsingPreferences
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 interface UserPreferencesRepository {
+    val libraryBrowsing: Flow<LibraryBrowsingPreferences>
+    suspend fun setLibraryBrowsing(value: LibraryBrowsingPreferences)
+
     val appPreferences: Flow<AppPreferences>
     suspend fun setDisplayMode(mode: DisplayMode)
     suspend fun setShowHomeHeatmap(show: Boolean)

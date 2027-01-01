@@ -34,7 +34,12 @@ import dev.twotechy.inknest.ui.theme.InkLibraryTokens
 import dev.twotechy.inknest.ui.theme.InkSpacing
 
 @Composable
-internal fun LibraryGridBook(book: ReadingItem, onClick: () -> Unit, onDetails: () -> Unit) {
+internal fun LibraryGridBook(
+    book: ReadingItem,
+    onClick: () -> Unit,
+    onDetails: () -> Unit,
+    inSeries: Boolean = false,
+) {
     Column(
         Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
         }.bookActions(onClick, onDetails),
@@ -48,12 +53,17 @@ internal fun LibraryGridBook(book: ReadingItem, onClick: () -> Unit, onDetails: 
                 ).fillMaxWidth().aspectRatio(0.7f),
             )
         }
-        LibraryBookDetails(book)
+        LibraryBookDetails(book, inSeries)
     }
 }
 
 @Composable
-internal fun LibraryListBook(book: ReadingItem, onClick: () -> Unit, onDetails: () -> Unit) {
+internal fun LibraryListBook(
+    book: ReadingItem,
+    onClick: () -> Unit,
+    onDetails: () -> Unit,
+    inSeries: Boolean = false,
+) {
     Column {
         Row(
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
@@ -62,11 +72,12 @@ internal fun LibraryListBook(book: ReadingItem, onClick: () -> Unit, onDetails: 
             horizontalArrangement = Arrangement.spacedBy(InkSpacing.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LibraryBookCover(
-                book,
+            BookCover(
+                book.coverUri,
                 Modifier.width(InkLibraryTokens.listCoverWidth).aspectRatio(0.7f),
             )
-            LibraryBookDetails(book, Modifier.weight(1f), compact = false)
+            LibraryBookDetails(book, inSeries, Modifier.weight(1f), compact = false)
+            LibraryProgressBadge(book)
         }
         HorizontalDivider(
             thickness = InkBorder.thin,
@@ -79,44 +90,37 @@ internal fun LibraryListBook(book: ReadingItem, onClick: () -> Unit, onDetails: 
 private fun LibraryBookCover(book: ReadingItem, modifier: Modifier = Modifier) {
     Box(modifier) {
         BookCover(book.coverUri, Modifier.fillMaxSize())
-        if (book.status == ReadingStatus.Finished || book.progress != null) {
-            val description = if (book.status ==
-                ReadingStatus.Finished
-            ) {
-                stringResource(R.string.library_filter_finished)
-            } else {
-                stringResource(
-                    R.string.reading_progress_percent,
-                    book.progress ?: 0,
-                )
-            }
-            Text(
-                if (book.status ==
-                    ReadingStatus.Finished
-                ) {
-                    stringResource(R.string.library_filter_finished)
-                } else {
-                    stringResource(
-                        R.string.library_cover_progress_percent,
-                        book.progress ?: 0,
-                    )
-                },
-                modifier = Modifier.align(Alignment.BottomEnd)
-                    .background(MaterialTheme.colorScheme.surface)
-                    .border(InkBorder.thin, MaterialTheme.colorScheme.outline)
-                    .padding(horizontal = InkSpacing.xs)
-                    .clearAndSetSemantics { contentDescription = description },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-            )
-        }
+        LibraryProgressBadge(book, Modifier.align(Alignment.BottomEnd))
     }
+}
+
+@Composable
+private fun LibraryProgressBadge(book: ReadingItem, modifier: Modifier = Modifier) {
+    val label: String
+    val description: String
+    if (book.status == ReadingStatus.Finished) {
+        label = stringResource(R.string.library_filter_finished)
+        description = label
+    } else {
+        val progress = book.progress ?: return
+        label = stringResource(R.string.library_cover_progress_percent, progress)
+        description = stringResource(R.string.reading_progress_percent, progress)
+    }
+    Text(
+        label,
+        modifier = modifier.background(MaterialTheme.colorScheme.surface)
+            .border(InkBorder.thin, MaterialTheme.colorScheme.outline)
+            .padding(horizontal = InkSpacing.xs)
+            .clearAndSetSemantics { contentDescription = description },
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurface,
+    )
 }
 
 @Composable
 private fun LibraryBookDetails(
     book: ReadingItem,
+    inSeries: Boolean,
     modifier: Modifier = Modifier,
     compact: Boolean = true,
 ) {
@@ -132,6 +136,15 @@ private fun LibraryBookDetails(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
+        seriesCaption(book, inSeries)?.let { caption ->
+            Text(
+                caption,
+                style = MaterialTheme.typography.bodySmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         book.author?.let {
             Text(
                 it,
@@ -141,6 +154,18 @@ private fun LibraryBookDetails(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+@Composable
+private fun seriesCaption(book: ReadingItem, inSeries: Boolean): String? {
+    val series = book.series ?: return null
+    val position = book.seriesIndex?.takeIf { it.isFinite() && it >= 0 }
+        ?.let { java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString() }
+    return when {
+        inSeries -> position?.let { stringResource(R.string.library_volume, it) }
+        position == null -> series
+        else -> stringResource(R.string.library_series_position, series, position)
     }
 }
 

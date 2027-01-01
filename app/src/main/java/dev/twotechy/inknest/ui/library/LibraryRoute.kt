@@ -17,7 +17,7 @@ internal fun LibraryRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val details: (ReadingItem) -> Unit = { onBook(it.id) }
-    BackHandler(state.options.authorKey != null) { viewModel.backToAuthors() }
+    BackHandler(state.options.shelfKey != null) { viewModel.backToAuthors() }
     BackHandler(state.options.searching) { viewModel.searching(false) }
     LibraryScreen(
         state,
@@ -29,6 +29,7 @@ internal fun LibraryRoute(
             folder = viewModel::folder,
             browse = viewModel::browse,
             author = viewModel::author,
+            series = viewModel::series,
             backToAuthors = viewModel::backToAuthors,
         ),
         contentPadding = contentPadding,

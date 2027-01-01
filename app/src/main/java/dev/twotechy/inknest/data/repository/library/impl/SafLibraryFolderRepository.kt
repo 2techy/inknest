@@ -127,6 +127,8 @@ internal class SafLibraryFolderRepository(
                         status?.availability
                             ?: BookAvailability.Available,
                     description = book.description,
+                    series = book.series,
+                    seriesIndex = book.seriesIndex,
                 )
             }
             val updated = inventory.third?.takeIf { inventory.first == active }?.updatedAt
@@ -298,6 +300,8 @@ internal class SafLibraryFolderRepository(
             book.item.title, book.item.author, book.item.coverUri,
             book.metadata?.fingerprint, book.item.progress, book.item.status.name,
             description = book.metadata?.description,
+            series = book.metadata?.series,
+            seriesIndex = book.metadata?.seriesIndex,
         )
     }
 

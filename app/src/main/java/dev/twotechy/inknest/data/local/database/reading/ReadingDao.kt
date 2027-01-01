@@ -19,7 +19,7 @@ private const val CURRENT_QUERY = """
         b.status AS book_status, b.lastReadAt AS book_lastReadAt, b.historyOrder AS book_historyOrder,
         b.fingerprint AS book_fingerprint,
         b.currentPage AS book_currentPage, b.totalPages AS book_totalPages,
-        b.description AS book_description
+        b.description AS book_description, b.series AS book_series, b.seriesIndex AS book_seriesIndex
     FROM reading_sources s LEFT JOIN reading_book_rows b
         ON s.sourceId=b.sourceId AND s.snapshotKey=b.snapshotKey AND s.currentPath=b.path
     WHERE s.sourceId=:sourceId AND s.snapshotKey=:snapshotKey
@@ -137,7 +137,15 @@ internal interface ReadingDao : BookProfileDao {
         }
         putProfiles(
             books.zip(files) { book, file ->
-                BookEntity(file.bookId, book.title, book.author, book.coverUri, book.description)
+                BookEntity(
+                    file.bookId,
+                    book.title,
+                    book.author,
+                    book.coverUri,
+                    book.description,
+                    book.series,
+                    book.seriesIndex,
+                )
             },
         )
         insertFiles(files)

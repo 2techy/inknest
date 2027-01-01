@@ -6,4 +6,6 @@ internal data class BookMetadata(
     val author: String?,
     val coverUri: String?,
     val description: String? = null,
+    val series: String? = null,
+    val seriesIndex: Double? = null,
 )

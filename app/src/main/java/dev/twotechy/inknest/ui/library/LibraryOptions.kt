@@ -10,4 +10,8 @@ internal data class LibraryOptions(
     val browse: LibraryBrowse = LibraryBrowse.Books,
     val authorKey: String? = null,
     val authorName: String? = null,
-)
+    val seriesKey: String? = null,
+    val seriesName: String? = null,
+) {
+    val shelfKey: String? get() = seriesKey ?: authorKey
+}

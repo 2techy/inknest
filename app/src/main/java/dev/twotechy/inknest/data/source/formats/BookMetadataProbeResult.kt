@@ -5,4 +5,6 @@ internal data class BookMetadataProbeResult(
     val author: String?,
     val cover: Boolean,
     val description: String? = null,
+    val series: String? = null,
+    val seriesIndex: Double? = null,
 )

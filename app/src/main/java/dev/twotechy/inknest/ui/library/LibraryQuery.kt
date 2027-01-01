@@ -1,6 +1,7 @@
 package dev.twotechy.inknest.ui.library
 
 import dev.twotechy.inknest.data.repository.library.LibraryCatalog
+import dev.twotechy.inknest.data.repository.library.LibraryFolder
 import dev.twotechy.inknest.model.ReadingItem
 import dev.twotechy.inknest.model.ReadingStatus
 import java.util.Locale
@@ -21,7 +22,11 @@ internal fun selectLibraryBooks(
 }
 
 private fun ReadingItem.matches(query: String): Boolean = query.isEmpty() ||
-    title.contains(query, ignoreCase = true) || author?.contains(query, ignoreCase = true) == true
+    title.contains(
+        query,
+        ignoreCase = true,
+    ) || author?.contains(query, ignoreCase = true) == true ||
+    series?.contains(query, ignoreCase = true) == true
 
 private fun ReadingItem.matches(filter: LibraryFilter): Boolean = when (filter) {
     LibraryFilter.All -> true
@@ -40,6 +45,8 @@ private fun bookOrder(sort: LibrarySort): Comparator<IndexedValue<ReadingItem>> 
     LibrarySort.Title -> compareBy<IndexedValue<ReadingItem>> { it.value.title.isBlank() }
         .thenBy { it.value.title.lowercase(Locale.ROOT) }
 
+    LibrarySort.Series -> librarySeriesOrder
+
     LibrarySort.Progress -> compareByDescending<IndexedValue<ReadingItem>> {
         it.value.progress !=
             null
@@ -49,33 +56,38 @@ private fun bookOrder(sort: LibrarySort): Comparator<IndexedValue<ReadingItem>> 
 
 internal fun libraryUiState(catalog: LibraryCatalog, options: LibraryOptions): LibraryUiState {
     val folder = catalog.folders.firstOrNull { it.uri == options.folderUri }
-    val membership = folder?.itemIds
-    val scoped = if (membership == null) {
-        catalog.books
-    } else {
-        catalog.books.filter {
-            it.id in membership
-        }
-    }
+    val scoped = scopedBooks(catalog.books, folder)
     val matches = selectLibraryBooks(scoped, options)
     return LibraryUiState(
         options = options,
-        books = matches.filter {
-            options.authorKey == null ||
-                libraryAuthorKey(it.author) == options.authorKey
-        },
+        books = selectedShelfBooks(matches, options),
         authors = libraryAuthors(matches),
+        series = seriesIndex(matches, options),
         totalCount = scoped.size,
         folders = catalog.folders,
         loading = (folder?.loading ?: catalog.loading) && scoped.isEmpty(),
         notConfigured = !catalog.configured && !catalog.loading,
         error = if (folder == null) catalog.sync.error else folder.sync.error,
-        sync = if (folder == null) {
-            catalog.sync
-        } else {
-            folder.sync.copy(
-                running = catalog.sync.running,
-            )
-        },
+        sync = folder?.sync?.copy(running = catalog.sync.running) ?: catalog.sync,
     )
 }
+
+private fun scopedBooks(books: List<ReadingItem>, folder: LibraryFolder?): List<ReadingItem> =
+    folder?.itemIds?.let { membership ->
+        books.filter { it.id in membership }
+    } ?: books
+
+private fun selectedShelfBooks(
+    books: List<ReadingItem>,
+    options: LibraryOptions,
+): List<ReadingItem> = books.filter {
+    (options.authorKey == null || libraryAuthorKey(it.author) == options.authorKey) &&
+        (options.seriesKey == null || librarySeriesKey(it.series) == options.seriesKey)
+}
+
+private fun seriesIndex(books: List<ReadingItem>, options: LibraryOptions): List<LibrarySeries> =
+    if (options.browse == LibraryBrowse.Series && options.seriesKey == null) {
+        librarySeries(books, includeCoverPreviews = options.viewMode == LibraryViewMode.Grid)
+    } else {
+        emptyList()
+    }

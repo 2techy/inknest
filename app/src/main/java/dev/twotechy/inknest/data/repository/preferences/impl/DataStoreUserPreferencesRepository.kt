@@ -13,6 +13,7 @@ import dev.twotechy.inknest.model.AppPreferences
 import dev.twotechy.inknest.model.AppVisibilityChange
 import dev.twotechy.inknest.model.DisplayMode
 import dev.twotechy.inknest.model.LauncherAppPreferences
+import dev.twotechy.inknest.model.LibraryBrowsingPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -29,6 +30,34 @@ internal class DataStoreUserPreferencesRepository(private val dataStore: DataSto
         onError = { preferencesError.value = "Unable to read preferences. Retrying…" },
         onSuccess = { preferencesError.value = null },
     )
+
+    override val libraryBrowsing = preferences.map {
+        LibraryBrowsingPreferences(
+            browse = it[KEY_LIBRARY_BROWSE] ?: "Books",
+            layout = it[KEY_LIBRARY_LAYOUT] ?: "Grid",
+            sort = it[KEY_LIBRARY_SORT] ?: "Recent",
+            authorKey = it[KEY_LIBRARY_AUTHOR],
+            authorName = it[KEY_LIBRARY_AUTHOR_NAME],
+            seriesKey = it[KEY_LIBRARY_SERIES],
+            seriesName = it[KEY_LIBRARY_SERIES_NAME],
+        )
+    }.distinctUntilChanged()
+
+    override suspend fun setLibraryBrowsing(value: LibraryBrowsingPreferences) {
+        dataStore.edit {
+            it[KEY_LIBRARY_BROWSE] = value.browse
+            it[KEY_LIBRARY_LAYOUT] = value.layout
+            it[KEY_LIBRARY_SORT] = value.sort
+            for ((key, text) in listOf(
+                KEY_LIBRARY_AUTHOR to value.authorKey,
+                KEY_LIBRARY_AUTHOR_NAME to value.authorName,
+                KEY_LIBRARY_SERIES to value.seriesKey,
+                KEY_LIBRARY_SERIES_NAME to value.seriesName,
+            )) {
+                if (text == null) it.remove(key) else it[key] = text
+            }
+        }
+    }
 
     override val launcherAppPreferences = preferences.map {
         it.launcherApps()
@@ -177,6 +206,13 @@ internal class DataStoreUserPreferencesRepository(private val dataStore: DataSto
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         private val KEY_ONBOARDING_LAUNCHER_PENDING =
             booleanPreferencesKey("onboarding_launcher_pending")
+        private val KEY_LIBRARY_BROWSE = stringPreferencesKey("library_browse")
+        private val KEY_LIBRARY_LAYOUT = stringPreferencesKey("library_layout")
+        private val KEY_LIBRARY_SORT = stringPreferencesKey("library_sort")
+        private val KEY_LIBRARY_AUTHOR = stringPreferencesKey("library_author")
+        private val KEY_LIBRARY_AUTHOR_NAME = stringPreferencesKey("library_author_name")
+        private val KEY_LIBRARY_SERIES = stringPreferencesKey("library_series")
+        private val KEY_LIBRARY_SERIES_NAME = stringPreferencesKey("library_series_name")
         private const val DELIMITER = "\n"
 
         private fun Preferences.launcherApps() =

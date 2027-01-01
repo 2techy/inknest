@@ -1,5 +1,6 @@
 package dev.twotechy.inknest.ui.library
 
+import dev.twotechy.inknest.data.repository.TestUserPreferencesRepository
 import dev.twotechy.inknest.data.repository.library.LibraryCatalog
 import dev.twotechy.inknest.data.repository.library.LibraryFolder
 import dev.twotechy.inknest.data.repository.library.LibraryRepository
@@ -49,6 +50,7 @@ class LibraryAuthorsTest {
                         repository,
                         saved,
                         dev.twotechy.inknest.data.repository.TestReadingOpenRepository(),
+                        TestUserPreferencesRepository(),
                         dispatcher,
                     )
                 store.put("library", vm)
